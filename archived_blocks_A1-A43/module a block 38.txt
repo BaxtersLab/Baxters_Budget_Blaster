@@ -1,0 +1,81 @@
+================================================================================
+BLOCK A-38 — GLOBAL RESOURCE‑USAGE, MEMORY‑BOUNDS & STORAGE‑PRESSURE MODEL (NO CODE)
+Module A: Scope (budget-blaster)
+================================================================================
+
+BLOCK ID:       A-38
+MODULE:         A — Scope
+CRATE:          budget-blaster (workspace root)
+DEPENDS ON:     A‑1 through A‑37
+BUILD ORDER:    38 of TBD
+
+PURPOSE
+Define the conceptual rules for CPU usage, memory usage, and storage pressure
+within Budget Blaster. This block does NOT define optimization strategies,
+buffer sizes, or memory‑management code. It only establishes the global
+constraints that ensure the system remains lightweight, bounded, predictable,
+and incapable of exhausting system resources.
+
+This ensures the system never spikes memory, never fills disk space, and never
+creates hidden resource pressure.
+
+RESOURCE PRINCIPLES
+1. BOUNDED MEMORY USAGE
+   • All operations must have deterministic memory ceilings.
+   • No unbounded data structures.
+   • No background memory accumulation.
+   • No caching beyond user‑visible artifacts.
+
+2. BOUNDED STORAGE USAGE
+   • All stored data must be user‑visible.
+   • No hidden caches or logs.
+   • No silent growth of storage.
+   • No persistent intermediate artifacts.
+
+3. BOUNDED CPU USAGE
+   • No CPU spikes.
+   • No parallel computation.
+   • No background processing.
+   • No adaptive or dynamic optimization.
+
+ALLOWED RESOURCE BEHAVIOR
+• Deterministic, bounded memory usage.
+• Deterministic, bounded CPU usage.
+• Deterministic, bounded storage usage.
+• User‑visible resource consumption.
+
+FORBIDDEN RESOURCE BEHAVIOR
+• Memory‑intensive background tasks.
+• Disk‑intensive background tasks.
+• CPU‑intensive background tasks.
+• Any resource usage not directly tied to user action.
+
+MEMORY INVARIANTS
+• Memory usage must never exceed deterministic bounds.
+• Memory usage must never depend on device class.
+• Memory usage must never depend on locale.
+• Memory usage must never accumulate silently.
+
+STORAGE INVARIANTS
+• Storage must never grow without user action.
+• Storage must never contain hidden artifacts.
+• Storage must never retain deleted data.
+• Storage must always remain user‑visible.
+
+CPU INVARIANTS
+• CPU usage must remain calm and predictable.
+• CPU usage must never spike.
+• CPU usage must never depend on device performance.
+• CPU usage must never vary nondeterministically.
+
+NON‑GOALS
+• No memory‑management code.
+• No CPU‑optimization strategy.
+• No storage‑compression strategy.
+• No hardware‑specific tuning.
+
+BLOCK COMPLETE WHEN
+  [ ] All resource‑usage principles accepted
+  [ ] All memory, CPU & storage invariants accepted
+  [ ] No code written
+  [ ] Resource‑usage model is final and unambiguous

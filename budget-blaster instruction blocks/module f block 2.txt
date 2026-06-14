@@ -1,0 +1,102 @@
+================================================================================
+BLOCK F-2 — RECONCILIATION LOGIC: DELTA, ALERT TYPE & RESULT
+Module F: Reasoning Crate (reasoning)
+================================================================================
+
+BLOCK ID:       F-2
+MODULE:         F — Reasoning Crate
+CRATE:          reasoning
+DEPENDS ON:     F-1
+BUILD ORDER:    10 of 15
+
+--------------------------------------------------------------------------------
+PURPOSE
+--------------------------------------------------------------------------------
+Implements the core reconciliation function: given a ReconcileInput containing
+fresh OCR data and an optional ledger entry, compute the delta and determine
+the alert type, returning a ReconcileResult. After this block, the reasoning
+crate has a single public function that takes parsed vision output and produces
+a fully structured reconciliation result. This is pure computation — no I/O,
+no HTTP calls.
+
+--------------------------------------------------------------------------------
+FILES TO CREATE / MODIFY
+--------------------------------------------------------------------------------
+
+FILE: crates/reasoning/src/reconcile.rs (extend from F-1)
+Role: Adds the reconcile() function to the existing ReconcileInput definition.
+
+  Function: reconcile(input: ReconcileInput) -> ReconcileResult
+
+    Logic:
+
+    Step 1 — Determine prior balance.
+      If input.ledger_entry is Some(entry):
+        prior_balance = entry.last_known_balance
+      If input.ledger_entry is None (first run):
+        prior_balance = input.current.balance
+        (delta will be 0.0 on first run)
+
+    Step 2 — Compute delta.
+      delta = input.current.balance - prior_balance
+
+    Step 3 — Determine alert_type.
+      If delta != 0.0:
+        alert_type = AlertType::BalanceChange
+      Else if input.current.transactions is not empty
+           AND (ledger_entry is None
+                OR input.current.transactions != ledger_entry.last_transactions):
+        alert_type = AlertType::NewTransactions
+      Else:
+        alert_type = AlertType::NoChange
+
+    Step 4 — Assemble and return ReconcileResult:
+      account_name  = input.current.account_name
+      balance       = input.current.balance
+      transactions  = input.current.transactions
+      delta         = computed delta
+      alert_type    = determined alert type
+
+  Note: Floating-point comparison for delta uses an epsilon of 0.001 to
+  account for OCR rounding variation. Any |delta| < 0.001 is treated as 0.0.
+
+FILE: crates/reasoning/src/lib.rs
+  Re-export: pub use reconcile::reconcile;
+
+--------------------------------------------------------------------------------
+INTERFACES EXPOSED
+--------------------------------------------------------------------------------
+- reconcile(input: ReconcileInput) -> ReconcileResult
+  This is the single public computation entry point for the reasoning crate.
+  Called by sync (G-1) after vision data is obtained and ledger is read.
+
+--------------------------------------------------------------------------------
+DESIGN DECISIONS
+--------------------------------------------------------------------------------
+- Epsilon of 0.001 for float comparison. Reason: OCR of currency values may
+  introduce small rounding differences. Treating changes below 0.1 cent as
+  zero prevents false BalanceChange alerts from display artifacts.
+- On first run (no ledger entry), delta is 0.0 and alert is determined by
+  whether transactions exist. Reason: there is no prior state to compare
+  against; the first run establishes the baseline.
+- Transaction comparison uses PartialEq on the full Vec<Transaction>.
+  Reason: simple and deterministic; no fuzzy matching.
+
+--------------------------------------------------------------------------------
+UNIT TESTS — WHAT TO VERIFY
+--------------------------------------------------------------------------------
+- reconcile() with no ledger entry returns delta=0.0 and NoChange (no transactions).
+- reconcile() with no ledger entry and transactions returns NewTransactions.
+- reconcile() where balance increased by $50 returns BalanceChange with delta=50.0.
+- reconcile() where balance decreased returns BalanceChange with negative delta.
+- reconcile() where balance and transactions are unchanged returns NoChange.
+- reconcile() where only new transactions appear (same balance) returns NewTransactions.
+- reconcile() with a delta of 0.0005 (below epsilon) returns NoChange, not BalanceChange.
+
+--------------------------------------------------------------------------------
+BLOCK COMPLETE WHEN
+--------------------------------------------------------------------------------
+[ ] reconcile() function exists in crates/reasoning/src/reconcile.rs.
+[ ] reconcile is re-exported from crates/reasoning/src/lib.rs.
+[ ] cargo check -p reasoning passes with zero errors.
+[ ] cargo test -p reasoning passes all tests including all reconcile scenarios above.

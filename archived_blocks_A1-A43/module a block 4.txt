@@ -1,0 +1,78 @@
+================================================================================
+BLOCK A-4 — CROSS‑CRATE DEPENDENCY GRAPH (NO CODE, NO VERSIONS)
+Module A: Scope (budget-blaster)
+================================================================================
+
+BLOCK ID:       A-4
+MODULE:         A — Scope
+CRATE:          budget-blaster (workspace root)
+DEPENDS ON:     A-1, A-2, A-3
+BUILD ORDER:    4 of TBD
+
+PURPOSE
+Define the immutable dependency graph for all crates in the Budget Blaster
+workspace. This block establishes which crates may depend on which others.
+No code, no versions, no features — only the allowed and forbidden edges.
+
+This graph becomes a permanent architectural constraint for all future modules.
+
+ALLOWED DEPENDENCY EDGES
+core →
+    (no dependencies)
+
+vision →
+    core
+
+audio →
+    core
+
+reasoning →
+    core
+
+sync →
+    core
+    vision
+    audio
+    reasoning
+
+ui →
+    core
+    vision
+    audio
+    reasoning
+    sync
+
+FORBIDDEN DEPENDENCY EDGES
+• No crate may depend on ui
+• No crate may depend on sync except ui
+• reasoning may not depend on vision or audio
+• core may not depend on any crate
+• No circular dependencies allowed
+
+RATIONALE
+core
+  - Must remain pure, foundational, and dependency‑free.
+
+vision / audio
+  - Must remain ingestion‑only and not contain financial logic.
+
+reasoning
+  - Must remain pure computation and prompt‑building, independent of ingestion.
+  - Must not know about screenshots, audio files, or external systems.
+  - Accepts only normalized text and structured financial data.
+
+sync
+  - Coordinates ingestion (vision/audio) and reasoning.
+  - Handles filesystem, Schedualizer, and RemoteDexter interactions.
+  - Must not contain business logic or financial algorithms.
+
+ui
+  - May depend on all crates.
+  - Must not be depended on by any crate.
+  - Contains no business logic.
+
+BLOCK COMPLETE WHEN
+  [ ] Dependency graph accepted
+  [ ] No code written
+  [ ] All allowed/forbidden edges are unambiguous
+  [ ] Graph is final and immutable

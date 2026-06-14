@@ -1,0 +1,76 @@
+================================================================================
+BLOCK A-16 — GLOBAL HUMAN‑FACTORS & UX CONSTRAINT MODEL (NO CODE)
+Module A: Scope (budget-blaster)
+================================================================================
+
+BLOCK ID:       A-16
+MODULE:         A — Scope
+CRATE:          budget-blaster (workspace root)
+DEPENDS ON:     A‑1 through A‑15
+BUILD ORDER:    16 of TBD
+
+PURPOSE
+Define the human‑factors and UX constraints that govern how Budget Blaster must
+behave from the user's perspective. This block does NOT define UI layouts,
+widgets, colors, or code. It only establishes the conceptual UX boundaries and
+interaction rules that all future modules must follow.
+
+This ensures the system remains predictable, calm, and cognitively lightweight.
+
+UX PRINCIPLES
+1. LOW COGNITIVE LOAD
+   • No multi‑step wizards.
+   • No modal dialogs except for critical errors.
+   • No dense financial terminology.
+   • No ambiguous states or partial results.
+
+2. DETERMINISTIC INTERACTIONS
+   • Every action produces a single, predictable outcome.
+   • No hidden background work.
+   • No asynchronous UI state changes without user action.
+   • No auto‑refreshing components.
+
+3. USER‑VISIBLE DATA FLOW
+   • All inputs must be visible before processing.
+   • All outputs must be visible after processing.
+   • No hidden transformations.
+   • No silent corrections or reinterpretations.
+
+4. ERROR PRESENTATION RULES
+   • Errors must be concise and human‑readable.
+   • Errors must never expose raw OCR, transcripts, or model responses.
+   • Errors must always include a clear next step.
+   • No stack traces or technical jargon.
+
+5. ACCESSIBILITY PRINCIPLES
+   • All text must be readable without zooming.
+   • All interactions must be keyboard‑friendly.
+   • No color‑only indicators.
+   • No time‑based interactions.
+
+UX INVARIANTS
+• UI must never block on long operations.
+• UI must never perform inference.
+• UI must never store sensitive data.
+• UI must never mutate configuration.
+• UI must remain fully functional offline.
+
+FORBIDDEN UX PATTERNS
+• Loading spinners longer than a few seconds.
+• Infinite scrolling.
+• Auto‑saving user data.
+• Background polling.
+• Multi‑window workflows.
+• Notifications that appear without user action.
+
+NON‑GOALS
+• No visual design specification.
+• No layout rules.
+• No widget library selection.
+• No animation guidelines.
+
+BLOCK COMPLETE WHEN
+  [ ] All UX principles accepted
+  [ ] All invariants accepted
+  [ ] No code written
+  [ ] UX constraint model is final and unambiguous

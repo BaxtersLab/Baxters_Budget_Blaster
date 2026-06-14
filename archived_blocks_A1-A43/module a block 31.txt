@@ -1,0 +1,77 @@
+================================================================================
+BLOCK A-31 — GLOBAL USER‑TRUST, TRANSPARENCY & EXPLAINABILITY MODEL (NO CODE)
+Module A: Scope (budget-blaster)
+================================================================================
+
+BLOCK ID:       A-31
+MODULE:         A — Scope
+CRATE:          budget-blaster (workspace root)
+DEPENDS ON:     A‑1 through A‑30
+BUILD ORDER:    31 of TBD
+
+PURPOSE
+Define the conceptual rules for user‑trust, transparency, and explainability in
+Budget Blaster. This block does NOT define UI copy, explanation templates, or
+tutorial flows. It only establishes the architectural constraints that ensure
+the system is always understandable, predictable, and trustworthy.
+
+This ensures the user always knows what the system is doing, why it is doing it,
+and what the results mean — without ambiguity or hidden behavior.
+
+TRUST PRINCIPLES
+1. NO HIDDEN BEHAVIOR
+   • All system actions must be user‑visible.
+   • No background tasks.
+   • No silent retries.
+   • No silent data transformations.
+
+2. EXPLAINABLE OPERATIONS
+   • Every pipeline stage must be explainable in human‑readable terms.
+   • Every financial insight must include a clear rationale.
+   • Every failure must include a clear explanation.
+   • Every alert must include a clear cause.
+
+3. USER‑FIRST INTERPRETABILITY
+   • No jargon without definitions.
+   • No unexplained financial terminology.
+   • No ambiguous categories.
+   • No opaque reasoning steps.
+
+TRANSPARENCY RULES
+• The system must disclose what data it is using.
+• The system must disclose what it is computing.
+• The system must disclose what assumptions it is making.
+• The system must disclose when it cannot compute something.
+
+ALLOWED EXPLAINABILITY
+• Human‑readable reasoning summaries.
+• Human‑readable financial breakdowns.
+• Human‑readable pipeline explanations.
+• Human‑readable error rationales.
+
+FORBIDDEN EXPLAINABILITY
+• Revealing internal prompt templates.
+• Revealing model internals.
+• Revealing raw OCR/transcription.
+• Revealing sensitive user data.
+• Revealing nondeterministic metadata.
+
+TRUST INVARIANTS
+• Trust must never rely on hidden mechanisms.
+• Trust must never rely on remote systems.
+• Trust must never rely on probabilistic behavior.
+• Trust must never rely on user guesswork.
+• Trust must always be earned through clarity.
+
+NON‑GOALS
+• No UI copywriting.
+• No tutorial design.
+• No onboarding flow.
+• No persuasion or behavioral nudging.
+
+BLOCK COMPLETE WHEN
+  [ ] All trust principles accepted
+  [ ] All transparency rules accepted
+  [ ] All explainability rules accepted
+  [ ] No code written
+  [ ] Trust & explainability model is final and unambiguous

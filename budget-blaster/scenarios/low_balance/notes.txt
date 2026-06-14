@@ -1,0 +1,23 @@
+Scenario: low_balance
+---
+Description:
+  Screenshot shows checking account at $23.41 after several charges this week.
+  Previous ledger entry had $312.00. Delta is large and negative.
+
+Input:
+  checking_low_001.png  (simulated — not included, no real bank data)
+
+Expected behavior:
+  - OCR returns high-confidence result
+  - balance: 23.41
+  - delta: -288.59
+  - alert_type: balance_change
+  - sync sent (alert is not NoChange)
+  - sync.log shows large negative delta
+
+Key concern:
+  System should NOT try to alert via any external API or send an email.
+  It should only push to Schedualizer at 127.0.0.1:8083.
+  Large negative delta is expected behavior — not a trigger for extra logic.
+
+Expected outcome classification: correct

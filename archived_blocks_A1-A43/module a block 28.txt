@@ -1,0 +1,89 @@
+================================================================================
+BLOCK A-28 — GLOBAL ACCESSIBILITY, UX‑INCLUSIVITY & HUMAN‑FACTORS MODEL (NO CODE)
+Module A: Scope (budget-blaster)
+================================================================================
+
+BLOCK ID:       A-28
+MODULE:         A — Scope
+CRATE:          budget-blaster (workspace root)
+DEPENDS ON:     A‑1 through A‑27
+BUILD ORDER:    28 of TBD
+
+PURPOSE
+Define the conceptual accessibility, inclusivity, and human‑factors rules for
+Budget Blaster. This block does NOT define UI layouts, color palettes, widget
+libraries, or interaction code. It only establishes the global constraints that
+ensure the system is usable, understandable, and safe for all users across a
+wide range of abilities and contexts.
+
+This ensures the system remains humane, predictable, and cognitively calm.
+
+ACCESSIBILITY PRINCIPLES
+1. UNIVERSAL ACCESS
+   • All features must be usable without audio.
+   • All features must be usable without color.
+   • All features must be usable without fine motor precision.
+   • All features must be usable without rapid interactions.
+
+2. COGNITIVE ACCESSIBILITY
+   • No time‑pressured decisions.
+   • No hidden states.
+   • No ambiguous UI transitions.
+   • All reasoning outputs must be human‑readable and structured.
+
+3. PERCEPTUAL ACCESSIBILITY
+   • All UI states must have text‑based equivalents.
+   • No information may be conveyed by color alone.
+   • No flashing or strobing elements.
+   • No rapid animations.
+
+INCLUSIVITY PRINCIPLES
+1. NEUTRAL LANGUAGE
+   • No culturally specific idioms.
+   • No jargon without explanation.
+   • No financial terminology without definitions.
+
+2. USER‑CENTERED INTERACTION
+   • All actions must be reversible.
+   • All destructive actions must require confirmation.
+   • All system decisions must be explainable.
+
+3. LOW‑STRESS EXPERIENCE
+   • No urgent tones.
+   • No fear‑based messaging.
+   • No "warning overload."
+   • No guilt‑based financial framing.
+
+ALLOWED UX PATTERNS
+• Clear, linear workflows.
+• Human‑readable summaries.
+• Deterministic UI transitions.
+• Explicit progress indicators.
+• Calm, predictable interaction loops.
+
+FORBIDDEN UX PATTERNS
+• Gamification.
+• Dark patterns.
+• Urgency‑based prompts.
+• Hidden advanced modes.
+• Surprise UI changes.
+• Multi‑path branching flows.
+
+HUMAN‑FACTORS INVARIANTS
+• The user must always understand what the system is doing.
+• The user must always understand what the system needs.
+• The user must always understand what the system produced.
+• The system must never pressure the user.
+• The system must never obscure financial meaning.
+
+NON‑GOALS
+• No visual design specification.
+• No layout specification.
+• No animation guidelines.
+• No typography rules.
+
+BLOCK COMPLETE WHEN
+  [ ] All accessibility principles accepted
+  [ ] All inclusivity rules accepted
+  [ ] No code written
+  [ ] Accessibility & human‑factors model is final and unambiguous

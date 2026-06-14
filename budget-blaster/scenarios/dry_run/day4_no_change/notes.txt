@@ -1,0 +1,11 @@
+Day 4 — No Change
+Ledger: Checking @ $2064.50 (from day 3)
+Screenshot: checking_day4.png
+Balance: 2064.50 (no spending, no deposits)
+Transactions: 5 (identical to day 3 ledger snapshot)
+
+Expected: delta = 0.0, transactions identical → alert_type = no_change
+Sync: skipped
+Log grows by 1 line. No other state change.
+
+Confirms: repeating no-change runs do not bloat ledger or cause drift.

@@ -1,0 +1,84 @@
+================================================================================
+BLOCK A-14 — GLOBAL RESOURCE & FILESYSTEM MODEL (NO CODE)
+Module A: Scope (budget-blaster)
+================================================================================
+
+BLOCK ID:       A-14
+MODULE:         A — Scope
+CRATE:          budget-blaster (workspace root)
+DEPENDS ON:     A‑1 through A‑13
+BUILD ORDER:    14 of TBD
+
+PURPOSE
+Define the complete conceptual model for all filesystem interactions and
+resource usage within Budget Blaster. This block does NOT define file formats,
+directory structures, or code. It only establishes what resources may exist,
+where they may exist, and which crates may interact with them.
+
+This ensures deterministic, local‑only, user‑visible resource behavior.
+
+RESOURCE CATEGORIES
+1. INPUT RESOURCES
+   • Screenshot files
+   • Audio memo files
+   • Schedualizer exports
+   • User-provided text inputs
+
+2. OUTPUT RESOURCES
+   • Alerts written to Schedualizer
+   • RemoteDexter delivery queue files
+   • UI-renderable result payloads
+
+3. CACHE RESOURCES
+   • OCR text cache entries
+   • Transcript cache entries
+   • Reasoning output cache entries (optional)
+   • All caches must be human‑readable
+
+4. CONFIGURATION RESOURCES
+   • System config
+   • Integration config
+   • User config
+   • Pipeline config
+   • All read‑only at runtime
+
+FILESYSTEM ACCESS RULES
+• Only sync crate may perform filesystem I/O
+• All other crates must request I/O through sync
+• No crate may write outside user‑visible directories
+• No hidden directories or dot‑folders
+• No temporary directories outside the project root
+• No background file watchers or daemons
+
+RESOURCE LIFECYCLE RULES
+• Input resources must remain unchanged
+• Cache entries may be overwritten but never silently deleted
+• Output resources must be atomic writes
+• No partial writes or inconsistent states
+• No automatic cleanup of user data
+
+RESOURCE INVARIANTS
+• All resources must be local‑only
+• All paths must be deterministic
+• No remote mounts or network filesystems
+• No symbolic links
+• No OS‑specific behavior assumptions
+
+FORBIDDEN RESOURCE PRACTICES
+• Storing binary blobs larger than necessary
+• Storing model responses verbatim
+• Storing screenshots or audio in cache
+• Storing sensitive data in logs
+• Using environment variables for configuration
+
+NON‑GOALS
+• No directory layout specification
+• No file format specification
+• No backup/restore strategy
+• No encryption or compression rules
+
+BLOCK COMPLETE WHEN
+  [ ] All resource categories accepted
+  [ ] All filesystem rules accepted
+  [ ] No code written
+  [ ] Resource model is final and unambiguous

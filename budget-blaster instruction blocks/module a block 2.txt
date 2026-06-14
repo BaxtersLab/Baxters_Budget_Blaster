@@ -1,0 +1,144 @@
+================================================================================
+BLOCK A-2 — INTEGRATION CONTRACTS & EXTERNAL SHAPES
+Module A: Scope (budget-blaster workspace)
+================================================================================
+
+BLOCK ID:       A-2
+MODULE:         A — Scope
+CRATE:          budget-blaster (workspace root)
+DEPENDS ON:     A-1
+BUILD ORDER:    2 of 15
+
+--------------------------------------------------------------------------------
+PURPOSE
+--------------------------------------------------------------------------------
+Defines all external integration contracts for Budget Blaster: the three HTTP
+endpoints, the exact request/response/error shapes for each, and the RemoteDexter
+trigger interface. After this block, all endpoint shapes are frozen. No crate
+may invent new endpoints or alter these shapes without a new scope block.
+No code is written here.
+
+--------------------------------------------------------------------------------
+ENDPOINT CONTRACTS
+--------------------------------------------------------------------------------
+
+--- 8080 — GGUF Vision OCR (Budget Blaster CALLS this) ---
+URL:    POST http://127.0.0.1:8080/v1/chat/completions
+Owner:  GGUF-Chatbox (external, local inference server)
+Note:   Exact message format may vary by local GGUF server implementation.
+        Budget Blaster only requires the endpoint accept base64 image bytes
+        and return structured text.
+
+Request shape:
+{
+  "model": "<local-model-name>",
+  "messages": [
+    {
+      "role": "user",
+      "content": [
+        { "type": "image_url", "image_url": { "url": "data:image/png;base64,<bytes>" } },
+        { "type": "text", "text": "<optional prompt>" }
+      ]
+    }
+  ]
+}
+
+Response shape:
+{
+  "account_name": "string",
+  "balance": "number",
+  "transactions": [
+    { "description": "string", "amount": "number", "date": "string" }
+  ],
+  "confidence": "high | medium | low"
+}
+
+Error shape:
+{ "error": "unreadable_image | ambiguous_data | unsupported_format | internal_error" }
+
+--- 8082 — Budget Blaster Reconciliation (Budget Blaster SERVES this) ---
+URL:    POST http://127.0.0.1:8082/reconcile
+Owner:  Budget Blaster (this application)
+
+Request shape:
+{
+  "account_name": "string",
+  "balance": "number",
+  "transactions": [
+    { "description": "string", "amount": "number", "date": "string" }
+  ],
+  "confidence": "high | medium | low"
+}
+
+Response shape:
+{
+  "account_name": "string",
+  "balance": "number",
+  "transactions": [
+    { "description": "string", "amount": "number", "date": "string" }
+  ],
+  "delta": "number",
+  "alert_type": "balance_change | new_transactions | no_change"
+}
+
+Error shape:
+{ "error": "unreadable_image | ambiguous_data | unsupported_format | internal_error" }
+
+--- 8083 — Schedualizer Sync (Budget Blaster CALLS this) ---
+URL:    POST http://127.0.0.1:8083/sync
+Owner:  Schedualizer (external, sibling app)
+
+Budget Blaster sends:
+{
+  "account_name": "string",
+  "balance": "number",
+  "transactions": [
+    { "description": "string", "amount": "number", "date": "string" }
+  ],
+  "delta": "number",
+  "alert_type": "balance_change | new_transactions | no_change"
+}
+
+Schedualizer responds:
+{
+  "status": "ack | no_action",
+  "schedule_update": {}
+}
+Note: schedule_update is optional — may be empty or contain structured
+      schedule data such as reminders or bill metadata.
+
+--------------------------------------------------------------------------------
+INPUT SHAPES (vision crate)
+--------------------------------------------------------------------------------
+image_bytes   — base64-encoded string, PNG or JPG
+prompt        — string (optional)
+crop_rect     — { x: u32, y: u32, width: u32, height: u32 } (optional)
+
+--------------------------------------------------------------------------------
+CANONICAL ERROR SHAPES
+--------------------------------------------------------------------------------
+unreadable_image   — OCR returned no usable data
+ambiguous_data     — Multiple interpretations possible, cannot resolve
+unsupported_format — File type not supported
+internal_error     — Model or server failure
+
+--------------------------------------------------------------------------------
+REMOTEDEXTER INTEGRATION
+--------------------------------------------------------------------------------
+Can trigger:
+  run_daily_check   — initiates a full pipeline run
+  run_manual_check  — user-initiated pipeline run
+
+Cannot:
+  - Read balances
+  - Modify data
+  - Automate payments
+
+--------------------------------------------------------------------------------
+BLOCK COMPLETE WHEN
+--------------------------------------------------------------------------------
+[ ] All three endpoint contracts are accepted.
+[ ] All request/response/error shapes are accepted.
+[ ] RemoteDexter trigger interface is accepted.
+[ ] No code has been written.
+[ ] All shapes are frozen and final.

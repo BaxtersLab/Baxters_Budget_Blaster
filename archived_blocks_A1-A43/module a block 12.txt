@@ -1,0 +1,79 @@
+================================================================================
+BLOCK A-12 — GLOBAL TESTING & VALIDATION MODEL (NO CODE)
+Module A: Scope (budget-blaster)
+================================================================================
+
+BLOCK ID:       A-12
+MODULE:         A — Scope
+CRATE:          budget-blaster (workspace root)
+DEPENDS ON:     A‑1 through A‑11
+BUILD ORDER:    12 of TBD
+
+PURPOSE
+Define the complete conceptual testing and validation model for Budget Blaster.
+This block does NOT define test cases, frameworks, or code. It only establishes
+the categories of tests, their boundaries, and the deterministic rules all
+future modules must follow.
+
+This ensures the system remains predictable, verifiable, and regression‑safe.
+
+TESTING DOMAINS
+1. UNIT TESTING
+   • Pure functions in core
+   • OCR/transcript normalization utilities
+   • Prompt‑assembly helpers
+   • Financial computation primitives
+   • Must be deterministic and side‑effect‑free
+
+2. INTEGRATION TESTING
+   • vision → reasoning → sync pipeline (mocked endpoints)
+   • audio → reasoning → sync pipeline (mocked endpoints)
+   • sync → filesystem interactions
+   • ui → sync interactions (mocked)
+   • No real GGUF‑Chatbox calls
+
+3. END‑TO‑END TESTING
+   • Full pipeline using sample screenshots/audio
+   • Deterministic reasoning outputs using fixed model responses
+   • Deterministic alert generation
+   • No real network, no real devices
+
+4. VALIDATION TESTING
+   • Schema validation for structured financial inputs
+   • Prompt‑shape validation
+   • Output‑shape validation
+   • Cache integrity validation
+
+TESTING INVARIANTS
+• All tests must be deterministic.
+• No test may depend on external network access.
+• No test may call real GGUF‑Chatbox endpoints.
+• All mocks must be local and static.
+• No test may mutate configuration.
+• No test may rely on system‑specific behavior.
+
+TEST DATA RULES
+• All test data must be local.
+• All sample screenshots/audio must be synthetic or anonymized.
+• No real financial data allowed.
+• No user‑specific data allowed.
+• All test data must be reproducible.
+
+FORBIDDEN TESTING PRACTICES
+• Randomized tests without fixed seeds.
+• Performance benchmarking in tests.
+• Tests that depend on timing or concurrency.
+• Tests that require GPU or special hardware.
+• Tests that modify persistent state outside test directories.
+
+NON‑GOALS
+• No test framework selection.
+• No CI/CD specification.
+• No coverage requirements.
+• No performance thresholds.
+
+BLOCK COMPLETE WHEN
+  [ ] All testing domains accepted
+  [ ] All invariants accepted
+  [ ] No code written
+  [ ] Testing model is final and unambiguous

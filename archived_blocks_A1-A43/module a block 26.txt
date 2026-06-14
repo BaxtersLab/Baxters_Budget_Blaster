@@ -1,0 +1,77 @@
+================================================================================
+BLOCK A-26 — GLOBAL BUILD, PACKAGING & DISTRIBUTION MODEL (NO CODE)
+Module A: Scope (budget-blaster)
+================================================================================
+
+BLOCK ID:       A-26
+MODULE:         A — Scope
+CRATE:          budget-blaster (workspace root)
+DEPENDS ON:     A‑1 through A‑25
+BUILD ORDER:    26 of TBD
+
+PURPOSE
+Define the conceptual rules for how Budget Blaster may be built, packaged, and
+distributed. This block does NOT define build scripts, packaging formats,
+installers, or distribution channels. It only establishes the architectural
+constraints that ensure the system remains local‑only, deterministic, and
+safe across all supported environments.
+
+This ensures the build and distribution process cannot introduce nondeterminism,
+remote dependencies, or hidden behavior.
+
+BUILD PRINCIPLES
+1. DETERMINISTIC BUILDS
+   • Same source → same binary.
+   • No environment‑dependent behavior.
+   • No network access during build.
+   • No remote package resolution.
+
+2. REPRODUCIBLE ARTIFACTS
+   • All build inputs must be local.
+   • All build steps must be deterministic.
+   • No timestamps or random IDs in artifacts.
+   • No machine‑specific metadata.
+
+3. STATIC RESOURCE MODEL
+   • All assets must be bundled at build time.
+   • No runtime asset downloads.
+   • No dynamic model loading.
+   • No remote configuration fetching.
+
+PACKAGING RULES
+• Packaging must not introduce new dependencies.
+• Packaging must not introduce background services.
+• Packaging must not introduce installers that modify system state.
+• Packaging must not include telemetry or analytics.
+
+ALLOWED DISTRIBUTION METHODS
+• Local installers.
+• Local archives (zip/tar).
+• Local package bundles.
+• Offline‑first distribution channels.
+
+FORBIDDEN DISTRIBUTION METHODS
+• Cloud‑based installers.
+• Remote update systems.
+• Auto‑updaters.
+• App stores requiring network access.
+• Any distribution that fetches dependencies at install time.
+
+DISTRIBUTION INVARIANTS
+• Distribution must preserve determinism.
+• Distribution must preserve privacy.
+• Distribution must preserve offline operation.
+• Distribution must not introduce concurrency.
+• Distribution must not mutate system configuration without user action.
+
+NON‑GOALS
+• No installer UI design.
+• No packaging format specification.
+• No update strategy.
+• No release cadence.
+
+BLOCK COMPLETE WHEN
+  [ ] All build principles accepted
+  [ ] All packaging & distribution rules accepted
+  [ ] No code written
+  [ ] Build & distribution model is final and unambiguous

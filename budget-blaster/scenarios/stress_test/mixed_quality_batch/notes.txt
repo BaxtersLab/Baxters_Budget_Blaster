@@ -1,0 +1,30 @@
+Stress: Mixed-quality screenshot batch (--run-all)
+---
+Setup:
+  5 accounts, screenshots of varying quality:
+    acct1: clean, high-confidence OCR
+    acct2: blurry — both OCR attempts fail (AmbiguousData)
+    acct3: weird layout — retry with STRICT_PROMPT succeeds (medium confidence)
+    acct4: partial capture — truncated name passes empty-string guard
+    acct5: clean
+
+Expected behavior:
+  acct1: ok
+  acct2: Err(AmbiguousData) — orchestrator logs error, continues to acct3
+  acct3: ok (medium confidence)
+  acct4: ok but shadow entry risk (see partial_capture scenario)
+  acct5: ok
+
+orchestrator summary:
+  "3 ok, 1 error, 1 acceptable" — actual output shows "4 ok, 1 error"
+  (partial_capture isn't flagged as error — it's a silent data quality issue)
+
+sync.log: 4 lines (acct1, acct3, acct4, acct5); acct2 missing (aborted at OCR)
+
+Identified gaps:
+  - Orchestrator has no confidence threshold check.
+    A "low" confidence result flows through identically to "high" confidence.
+    Future improvement: warn or skip if confidence == "low".
+  - Partial name issue (acct4) not detectable by the system.
+
+Classification: acceptable (known limits documented; no unsafe data corruption)

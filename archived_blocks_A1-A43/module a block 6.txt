@@ -1,0 +1,77 @@
+================================================================================
+BLOCK A-6 — GLOBAL ERROR MODEL & FAILURE MODES (NO CODE)
+Module A: Scope (budget-blaster)
+================================================================================
+
+BLOCK ID:       A-6
+MODULE:         A — Scope
+CRATE:          budget-blaster (workspace root)
+DEPENDS ON:     A-1, A-2, A-3, A-4, A-5
+BUILD ORDER:    6 of TBD
+
+PURPOSE
+Define the complete, deterministic error model for Budget Blaster. This block
+specifies all categories of failures the system may encounter and how they must
+be represented. No code, no enums, no structs — only the conceptual model.
+
+This ensures all crates handle errors consistently and prevents ambiguity in
+later modules.
+
+ERROR CATEGORIES (TOP‑LEVEL)
+1. INGESTION ERRORS
+   • Missing screenshot file
+   • Missing audio file
+   • Corrupted image/audio
+   • Unsupported file format
+   • Schedualizer data unavailable
+
+2. NORMALIZATION ERRORS
+   • OCR request failed (vision server unreachable)
+   • Whisper transcription failed
+   • Empty OCR output
+   • Empty transcript output
+   • Malformed response from GGUF‑Chatbox
+
+3. REASONING ERRORS
+   • Reasoning server unreachable (8080)
+   • Invalid reasoning response format
+   • Model refused request
+   • Prompt construction failure (invalid input data)
+
+4. SYNCHRONIZATION ERRORS
+   • Failed to write alert to Schedualizer
+   • Failed to send notification to RemoteDexter
+   • Filesystem write/read failure
+   • Cache corruption
+
+5. PRESENTATION ERRORS
+   • UI unable to render result
+   • Missing fields in result payload
+   • Invalid user input
+
+ERROR MODEL RULES
+• All errors must be deterministic and categorized.
+• No crate may invent its own error categories.
+• All errors must be convertible to a shared representation in the core crate.
+• No crate may panic under normal operation.
+• All external system failures must be surfaced as structured errors.
+• No silent fallbacks are allowed.
+
+ERROR PROPAGATION RULES
+• vision/audio errors propagate upward to sync, then to ui.
+• reasoning errors propagate directly to sync, then to ui.
+• sync errors propagate only to ui.
+• ui errors do not propagate — they terminate at presentation.
+
+NON-GOALS
+• No retry logic defined here.
+• No recovery strategies defined here.
+• No logging format defined here.
+• No error codes or enums defined here.
+
+BLOCK COMPLETE WHEN
+  [ ] All error categories accepted
+  [ ] Error model rules accepted
+  [ ] Propagation rules accepted
+  [ ] No code written
+  [ ] Error model is final and unambiguous

@@ -1,0 +1,81 @@
+================================================================================
+BLOCK A-10 — GLOBAL SECURITY & PRIVACY MODEL (NO CODE)
+Module A: Scope (budget-blaster)
+================================================================================
+
+BLOCK ID:       A-10
+MODULE:         A — Scope
+CRATE:          budget-blaster (workspace root)
+DEPENDS ON:     A‑1 through A‑9
+BUILD ORDER:    10 of TBD
+
+PURPOSE
+Define the complete security and privacy model for Budget Blaster. This block
+does NOT define encryption algorithms, file formats, or implementation details.
+It only establishes the mandatory security boundaries and privacy guarantees.
+
+This ensures the system remains local‑first, offline‑capable, and safe for
+financial data.
+
+SECURITY PRINCIPLES
+1. LOCAL‑ONLY EXECUTION
+   • No network calls to external servers.
+   • No cloud inference.
+   • No remote storage.
+   • All processing occurs on the user's device.
+
+2. MINIMUM SURFACE AREA
+   • No open ports exposed to the network.
+   • No background services.
+   • No remote APIs.
+   • No telemetry.
+
+3. ISOLATED CRATE RESPONSIBILITIES
+   • sync crate is the only crate allowed to perform filesystem I/O.
+   • No crate may access another crate's internal state.
+   • No shared mutable global state.
+
+PRIVACY PRINCIPLES
+1. USER DATA NEVER LEAVES DEVICE
+   • Screenshots, audio, transcripts, OCR text, and financial data remain local.
+   • No uploads, no sync, no remote backups.
+
+2. NO IDENTIFIERS
+   • No user accounts.
+   • No tokens, keys, or credentials.
+   • No persistent identifiers of any kind.
+
+3. REVERSIBLE DATA FLOW
+   • All derived financial insights must be reproducible from inputs.
+   • No irreversible transformations except OCR/transcription.
+
+DATA HANDLING RULES
+• All temporary data must be ephemeral.
+• All persistent data must be local and user‑visible.
+• No hidden directories.
+• No hidden caches.
+• No automatic deletion of user data.
+
+ALLOWED SECURITY MECHANISMS
+• Local filesystem permissions
+• Local sandboxing
+• Deterministic validation
+• Read‑only configuration
+
+FORBIDDEN SECURITY MECHANISMS
+• Encryption keys stored in code
+• Remote authentication
+• Cloud‑based identity
+• Remote logging or analytics
+
+NON‑GOALS
+• No encryption specification
+• No threat modeling
+• No sandbox implementation details
+• No OS‑level permission model
+
+BLOCK COMPLETE WHEN
+  [ ] All security principles accepted
+  [ ] All privacy principles accepted
+  [ ] No code written
+  [ ] Security model is final and unambiguous

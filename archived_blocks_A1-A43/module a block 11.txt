@@ -1,0 +1,71 @@
+================================================================================
+BLOCK A-11 — GLOBAL PERFORMANCE MODEL (NO CODE)
+Module A: Scope (budget-blaster)
+================================================================================
+
+BLOCK ID:       A-11
+MODULE:         A — Scope
+CRATE:          budget-blaster (workspace root)
+DEPENDS ON:     A‑1 through A‑10
+BUILD ORDER:    11 of TBD
+
+PURPOSE
+Define the performance expectations and deterministic constraints for Budget
+Blaster. This block does NOT define algorithms, optimizations, or benchmarks.
+It only establishes the global performance model that all future modules must
+adhere to.
+
+This ensures predictable behavior on low‑power, offline, local‑only systems.
+
+PERFORMANCE DOMAINS
+1. INGESTION PERFORMANCE
+   • OCR requests must complete within a reasonable local‑model latency window.
+   • Audio transcription must not exceed expected Whisper local inference time.
+   • File I/O must remain minimal and sequential.
+
+2. REASONING PERFORMANCE
+   • Reasoning requests must be bounded by deterministic prompt sizes.
+   • No unbounded recursion or iterative refinement loops.
+   • No multi‑stage reasoning chains beyond the defined pipeline.
+
+3. MEMORY PERFORMANCE
+   • All ephemeral buffers must be short‑lived.
+   • No crate may allocate long‑lived large structures.
+   • No global caches.
+   • No background memory growth.
+
+4. DISK PERFORMANCE
+   • Persistent writes must be small and atomic.
+   • Cache entries must be minimal and human‑readable.
+   • No large binary blobs stored outside user‑visible directories.
+
+5. UI PERFORMANCE
+   • UI must not block on long‑running operations.
+   • UI must not perform inference directly.
+   • UI must not maintain large in‑memory state.
+
+PERFORMANCE INVARIANTS
+• All operations must complete on consumer‑grade hardware.
+• No GPU requirement.
+• No parallel inference.
+• No background threads performing hidden work.
+• All performance characteristics must be deterministic and reproducible.
+
+FORBIDDEN PERFORMANCE PRACTICES
+• Spawning worker pools for inference.
+• Multi‑threaded reasoning pipelines.
+• Storing large intermediate results.
+• Using OS‑level caching mechanisms implicitly.
+• Any form of remote acceleration.
+
+NON‑GOALS
+• No benchmarking suite.
+• No optimization strategies.
+• No hardware detection logic.
+• No adaptive performance tuning.
+
+BLOCK COMPLETE WHEN
+  [ ] All performance domains accepted
+  [ ] All invariants accepted
+  [ ] No code written
+  [ ] Performance model is final and unambiguous

@@ -1,0 +1,26 @@
+Scenario: weird_layout
+---
+Description:
+  Screenshot has an unusual bank UI layout — balance displayed in a summary
+  box at the top right, transactions in a non-standard grid. Account label
+  uses the full institution name ("FIRST NATIONAL CHECKING") not just "Checking".
+
+Input:
+  firstnational_weird_001.png  (simulated — not included, no real bank data)
+
+Expected behavior:
+  - OCR first attempt may return ambiguous_data due to layout confusion
+  - Client retries with STRICT_PROMPT
+  - Retry returns medium-confidence result
+  - account_name: "FIRST NATIONAL CHECKING"
+  - balance: 5234.10
+  - pipeline continues normally
+
+Key concern:
+  The two-attempt OCR retry in vision::client::run_ocr() is the guardrail here.
+  If both attempts fail → pipeline emits AmbiguousData error (logged, no crash).
+
+Observed (simulated): retry succeeded on second attempt.
+
+Expected outcome classification: acceptable
+  (minor: confidence is medium, not high; safe to proceed)

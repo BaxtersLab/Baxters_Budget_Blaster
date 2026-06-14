@@ -1,0 +1,98 @@
+================================================================================
+BLOCK A-19 — GLOBAL SAFETY, FAILURE‑MODE & DEGRADATION MODEL (NO CODE)
+Module A: Scope (budget-blaster)
+================================================================================
+
+BLOCK ID:       A-19
+MODULE:         A — Scope
+CRATE:          budget-blaster (workspace root)
+DEPENDS ON:     A‑1 through A‑18
+BUILD ORDER:    19 of TBD
+
+PURPOSE
+Define the complete conceptual safety, failure‑mode, and degradation model for
+Budget Blaster. This block does NOT define error‑handling code, retry logic,
+or UI messaging. It only establishes the global rules for how the system must
+behave when things go wrong, ensuring predictable, local‑only, user‑safe
+operation.
+
+This ensures the system fails cleanly, visibly, and deterministically.
+
+FAILURE DOMAINS
+1. INGESTION FAILURES
+   • OCR model unavailable
+   • Audio transcription unavailable
+   • Corrupted screenshot/audio input
+   • Unsupported file type
+
+2. REASONING FAILURES
+   • Prompt assembly failure
+   • Model refusal or malformed output
+   • Output shape mismatch
+   • Deterministic reasoning timeout
+
+3. SYNC FAILURES
+   • Filesystem write failure
+   • Missing output directory
+   • Permission denied
+   • Atomic write failure
+
+4. UI FAILURES
+   • Rendering failure
+   • Missing assets
+   • Invalid user input
+   • Stale UI state
+
+FAILURE‑MODE PRINCIPLES
+1. FAIL CLOSED
+   • No partial financial insights.
+   • No silent fallback to degraded reasoning.
+   • No automatic retries without user action.
+
+2. FAIL VISIBLE
+   • User must always see a clear, human‑readable error.
+   • No hidden logs.
+   • No silent suppression.
+
+3. FAIL SAFE
+   • No data loss.
+   • No corruption of persistent state.
+   • No invalid alerts sent to Schedualizer or RemoteDexter.
+
+4. FAIL DETERMINISTICALLY
+   • Same inputs must always produce the same failure.
+   • No probabilistic or model‑dependent variance.
+   • No nondeterministic timeouts.
+
+DEGRADATION RULES
+• No degraded reasoning mode.
+• No degraded OCR/transcription mode.
+• No degraded sync mode.
+• UI may degrade to static‑only mode if rendering fails.
+• Degradation must never alter financial results.
+
+SAFETY INVARIANTS
+• No unsafe partial outputs.
+• No hidden fallback models.
+• No remote calls for recovery.
+• No background recovery tasks.
+• No mutation of configuration during failure.
+
+FORBIDDEN PRACTICES
+• Auto‑retrying reasoning.
+• Auto‑retrying OCR/transcription.
+• Auto‑retrying filesystem writes.
+• Silent truncation of outputs.
+• Silent correction of malformed inputs.
+
+NON‑GOALS
+• No retry strategy.
+• No error‑message wording.
+• No recovery workflow.
+• No UI design for error states.
+
+BLOCK COMPLETE WHEN
+  [ ] All failure domains accepted
+  [ ] All safety principles accepted
+  [ ] No code written
+  [ ] Safety & degradation model is final and unambiguous

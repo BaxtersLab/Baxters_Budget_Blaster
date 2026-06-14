@@ -1,0 +1,78 @@
+================================================================================
+BLOCK A-39 — GLOBAL DETERMINISM, REPRODUCIBILITY & NON‑PROBABILISTIC BEHAVIOR MODEL (NO CODE)
+Module A: Scope (budget-blaster)
+================================================================================
+
+BLOCK ID:       A-39
+MODULE:         A — Scope
+CRATE:          budget-blaster (workspace root)
+DEPENDS ON:     A‑1 through A‑38
+BUILD ORDER:    39 of TBD
+
+PURPOSE
+Define the conceptual rules ensuring all system behavior in Budget Blaster is
+deterministic, reproducible, and free from probabilistic variation. This block
+does NOT define algorithms, seeds, or implementation details. It only
+establishes the global constraints that guarantee identical inputs always
+produce identical outputs.
+
+This ensures the system never surprises the user, never varies across runs, and
+never depends on randomness or environment.
+
+DETERMINISM PRINCIPLES
+1. IDENTICAL INPUT → IDENTICAL OUTPUT
+   • No randomness.
+   • No probabilistic reasoning.
+   • No environment‑dependent variation.
+   • No time‑dependent variation.
+
+2. REPRODUCIBLE PIPELINES
+   • All pipeline stages must be fully deterministic.
+   • No adaptive behavior.
+   • No dynamic branching based on performance.
+   • No nondeterministic ordering of operations.
+
+3. STABLE EXECUTION MODEL
+   • No concurrency.
+   • No parallelism.
+   • No race conditions.
+   • No background tasks.
+
+ALLOWED BEHAVIOR
+• Deterministic, linear pipelines.
+• Deterministic validation.
+• Deterministic summaries and insights.
+• Deterministic error shapes.
+
+FORBIDDEN BEHAVIOR
+• Random number generation.
+• Heuristic or probabilistic reasoning.
+• Adaptive or self‑modifying behavior.
+• Environment‑dependent logic.
+• Time‑dependent logic.
+
+DETERMINISM INVARIANTS
+• Outputs must never vary across runs.
+• Outputs must never vary across devices.
+• Outputs must never vary across locales.
+• Outputs must never vary with system load.
+• Outputs must always be reproducible from inputs.
+
+REPRODUCIBILITY INVARIANTS
+• All computations must be traceable.
+• All computations must be explainable.
+• All computations must be stable across versions unless Scope changes.
+• All computations must be independent of external systems.
+
+NON‑GOALS
+• No algorithm specification.
+• No seed management.
+• No performance tuning.
+• No version‑migration strategy.
+
+BLOCK COMPLETE WHEN
+  [ ] All determinism principles accepted
+  [ ] All reproducibility rules accepted
+  [ ] All invariants accepted
+  [ ] No code written
+  [ ] Determinism & reproducibility model is final and unambiguous

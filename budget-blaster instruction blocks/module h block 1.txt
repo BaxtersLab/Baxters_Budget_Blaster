@@ -1,0 +1,109 @@
+================================================================================
+BLOCK H-1 — UI ENTRY POINT & CLI ARGUMENT PARSING
+Module H: UI Crate (ui)
+================================================================================
+
+BLOCK ID:       H-1
+MODULE:         H — UI Crate
+CRATE:          ui
+DEPENDS ON:     G-3
+BUILD ORDER:    14 of 15
+
+--------------------------------------------------------------------------------
+PURPOSE
+--------------------------------------------------------------------------------
+Implements the CLI entry point and argument parser for the budget-blaster binary.
+After this block, the user can run the app from the command line and pass a
+screenshot path, an optional config file path, and optional flags. The binary
+starts up, loads config, initializes the ledger, and starts the HTTP server on
+port 8082. No pipeline execution logic is in this block — that is H-2.
+
+--------------------------------------------------------------------------------
+FILES TO CREATE / MODIFY
+--------------------------------------------------------------------------------
+
+FILE: crates/ui/src/main.rs
+Role: Entry point for the budget-blaster binary.
+
+  Function: main() -> Result<(), BudgetError>
+
+    Step 1 — Parse CLI arguments (see args.rs below).
+
+    Step 2 — Load AppConfig:
+      If --config <path> was passed, call AppConfig::from_file(path).
+      Otherwise call AppConfig::default().
+      On error: print the error to stderr and exit with code 1.
+
+    Step 3 — If --save-default-config was passed:
+      Call AppConfig::save_default(path).
+      Print "Default config saved." and exit 0.
+
+    Step 4 — Load local ledger:
+      Call sync::load_ledger(&config).
+      Wrap in Arc<Mutex<LocalLedger>>.
+
+    Step 5 — Ensure cache directory exists:
+      Call sync::ensure_cache_dir(&config).
+
+    Step 6 — Start the HTTP server:
+      Call sync::start_server(Arc::clone(&config_arc), Arc::clone(&ledger_arc)).
+      This call blocks until the server stops.
+
+FILE: crates/ui/src/args.rs
+Role: CLI argument definitions.
+
+  Struct: CliArgs
+    Fields:
+      screenshot:           Option<PathBuf>  — path to screenshot file (for one-shot mode)
+      config:               Option<PathBuf>  — path to config JSON file
+      save_default_config:  bool             — write default config and exit
+      trigger:              Option<String>   — RemoteDexter trigger: "daily" or "manual"
+    Purpose: Parsed from std::env::args(). No external arg-parsing library required —
+             manual parsing is sufficient given the small number of flags.
+
+  Function: parse_args() -> Result<CliArgs, BudgetError>
+    Parses std::env::args() into CliArgs.
+    Returns BudgetError::ParseError for unrecognized flags.
+
+  Supported flags:
+    --screenshot <path>       Sets CliArgs.screenshot
+    --config <path>           Sets CliArgs.config
+    --save-default-config     Sets CliArgs.save_default_config = true
+    --trigger <daily|manual>  Sets CliArgs.trigger
+
+FILE: crates/ui/src/lib.rs (if needed)
+  Add: pub mod args;
+
+--------------------------------------------------------------------------------
+INTERFACES EXPOSED
+--------------------------------------------------------------------------------
+- CliArgs, parse_args() — consumed only by main()
+- main() — the binary entry point; not called by other crates
+
+--------------------------------------------------------------------------------
+DESIGN DECISIONS
+--------------------------------------------------------------------------------
+- No external arg-parsing crate (no clap, no structopt). Reason: the flag
+  set is small and stable. Manual parsing keeps the dependency count low.
+- Server starts in blocking mode in main(). Reason: consistent with the
+  single-track execution model in A-1. No tokio runtime needed.
+- One-shot mode (--screenshot) will be wired in H-2. In this block, the flag
+  is parsed and stored but not yet acted on beyond starting the server.
+
+--------------------------------------------------------------------------------
+UNIT TESTS — WHAT TO VERIFY
+--------------------------------------------------------------------------------
+- parse_args() correctly parses --screenshot /path/to/file.png.
+- parse_args() correctly parses --config /path/to/config.json.
+- parse_args() correctly sets save_default_config = true.
+- parse_args() returns BudgetError::ParseError for --unknown-flag.
+- parse_args() returns CliArgs with all None fields when called with no arguments.
+
+--------------------------------------------------------------------------------
+BLOCK COMPLETE WHEN
+--------------------------------------------------------------------------------
+[ ] crates/ui/src/args.rs exists with CliArgs and parse_args.
+[ ] crates/ui/src/main.rs implements the 6-step startup sequence.
+[ ] cargo check -p ui passes with zero errors.
+[ ] cargo test -p ui passes all arg-parsing tests.
+[ ] cargo build --release compiles the budget-blaster binary without errors.

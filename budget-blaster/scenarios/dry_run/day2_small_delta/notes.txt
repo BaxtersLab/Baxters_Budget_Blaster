@@ -1,0 +1,8 @@
+Day 2 — Small Delta
+Ledger: Checking @ $2100.00 (from day 1)
+Screenshot: checking_day2.png
+Balance: 2064.50 (coffee, lunch, gas)
+Transactions: 3
+
+Expected: delta = -35.50 → alert_type = balance_change
+Sync: sent

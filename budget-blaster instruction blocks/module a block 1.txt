@@ -1,0 +1,91 @@
+================================================================================
+BLOCK A-1 — SYSTEM DESCRIPTION, CRATE MAP & PIPELINE OVERVIEW
+Module A: Scope (budget-blaster workspace)
+================================================================================
+
+BLOCK ID:       A-1
+MODULE:         A — Scope
+CRATE:          budget-blaster (workspace root)
+DEPENDS ON:     None
+BUILD ORDER:    1 of 15
+
+--------------------------------------------------------------------------------
+PURPOSE
+--------------------------------------------------------------------------------
+Establishes the canonical description of what Budget Blaster is, what it does,
+what it never does, and how it is structured. This block contains no code.
+It exists so every implementing agent and every crate has a fixed, unambiguous
+reference for scope. After this block, no agent may add features, endpoints,
+or behaviors not defined here without a new scope block.
+
+--------------------------------------------------------------------------------
+SYSTEM DESCRIPTION
+--------------------------------------------------------------------------------
+Budget Blaster is a local Rust application that reads screenshots of bank and
+account balance screens, extracts structured financial data via a local GGUF
+vision model, reconciles that data against a local ledger, and emits alerts to
+Schedualizer and optionally triggers RemoteDexter.
+
+It never logs into any account, never initiates payments, never automates
+financial actions, never calls remote APIs, and never retains sensitive data
+beyond the current operation's working artifacts.
+
+--------------------------------------------------------------------------------
+CRATE MAP
+--------------------------------------------------------------------------------
+Crate           Responsibility
+---------       -----------------------------------------------------------------
+core            Shared types, error shapes, config structs — no external I/O
+vision          Screenshot ingestion and OCR request builder — no reasoning logic
+audio           Audio memo transcription request builder — no reasoning logic
+reasoning       Financial reconciliation logic and prompt builders — pure computation
+sync            Filesystem I/O, Schedualizer integration, RemoteDexter delivery
+ui              Optional CLI/desktop interface — no business logic
+
+Dependency order (lowest to highest):
+  core -> (none)
+  vision -> core
+  audio -> core
+  reasoning -> core
+  sync -> core, vision, audio, reasoning
+  ui -> core, vision, audio, reasoning, sync
+
+--------------------------------------------------------------------------------
+PIPELINE (5 STEPS)
+--------------------------------------------------------------------------------
+Step 1 — Ingest
+  User selects a screenshot. The vision crate loads image bytes from disk.
+
+Step 2 — OCR
+  The vision crate sends the image to the local GGUF vision model at port 8080.
+  The model returns raw account name, balance, and transaction data.
+
+Step 3 — Parse
+  The reasoning crate validates and structures the OCR output into canonical
+  financial shapes (AccountBalance, Transaction[]).
+
+Step 4 — Reconcile
+  The reasoning crate compares the parsed data against the local ledger.
+  It computes a delta and determines the alert type.
+
+Step 5 — Emit
+  The sync crate writes the reconciliation result to Schedualizer (port 8083)
+  and optionally triggers a RemoteDexter run.
+
+--------------------------------------------------------------------------------
+HARD BOUNDARIES (SYSTEM-WIDE, NON-NEGOTIABLE)
+--------------------------------------------------------------------------------
+- No login to any account
+- No payment initiation of any kind
+- No financial automation
+- No cloud APIs or remote inference
+- No bank API integrations
+
+--------------------------------------------------------------------------------
+BLOCK COMPLETE WHEN
+--------------------------------------------------------------------------------
+[ ] System description is accepted and matches the canonical project summary.
+[ ] Crate map is accepted with correct dependency ordering.
+[ ] Pipeline steps are accepted.
+[ ] Hard boundaries are accepted.
+[ ] No code has been written.

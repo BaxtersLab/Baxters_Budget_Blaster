@@ -1,0 +1,115 @@
+================================================================================
+BLOCK G-1 — SYNC FILESYSTEM: LEDGER READ/WRITE & CACHE
+Module G: Sync Crate (sync)
+================================================================================
+
+BLOCK ID:       G-1
+MODULE:         G — Sync Crate
+CRATE:          sync
+DEPENDS ON:     F-1, F-2
+BUILD ORDER:    11 of 15
+
+--------------------------------------------------------------------------------
+PURPOSE
+--------------------------------------------------------------------------------
+Implements all local filesystem I/O for Budget Blaster: reading the local
+ledger, writing updated ledger entries after reconciliation, and managing the
+cache directory. After this block, the sync crate is the only place in the
+entire workspace that reads or writes files. All other crates receive data;
+only sync persists it.
+
+--------------------------------------------------------------------------------
+FILES TO CREATE / MODIFY
+--------------------------------------------------------------------------------
+
+FILE: crates/sync/src/lib.rs
+  Add: pub mod ledger_store; pub mod cache;
+
+FILE: crates/sync/src/ledger_store.rs
+Role: Reads and writes the local ledger JSON file.
+
+  Function: load_ledger(config: &AppConfig) -> Result<LocalLedger, BudgetError>
+    Reads the JSON file at config.paths.ledger_path.
+    If the file does not exist, returns an empty LocalLedger { entries: vec![] }.
+    Returns BudgetError::IoError if the file exists but cannot be read.
+    Returns BudgetError::ParseError if the file is not valid JSON.
+
+  Function: save_ledger(
+      ledger: &LocalLedger,
+      config: &AppConfig
+  ) -> Result<(), BudgetError>
+    Serializes ledger to pretty-printed JSON.
+    Writes atomically: write to a temp file, then rename to the target path.
+    Returns BudgetError::IoError on any write failure.
+
+  Function: update_ledger_entry(
+      ledger: &mut LocalLedger,
+      result: &ReconcileResult,
+      date_string: &str
+  )
+    Finds the existing LedgerEntry for result.account_name (case-insensitive).
+    If found, updates last_known_balance, last_transactions, last_updated.
+    If not found, appends a new LedgerEntry.
+    Does not save to disk — caller must call save_ledger() after.
+
+FILE: crates/sync/src/cache.rs
+Role: Manages the local cache directory for human-readable intermediate data.
+
+  Function: ensure_cache_dir(config: &AppConfig) -> Result<(), BudgetError>
+    Creates config.paths.cache_dir if it does not exist.
+    Returns BudgetError::IoError on failure.
+
+  Function: write_cache_entry(
+      config: &AppConfig,
+      account_name: &str,
+      content: &str
+  ) -> Result<(), BudgetError>
+    Writes a human-readable text file to the cache directory.
+    Filename: sanitize(account_name) + ".txt"
+    Overwrites any existing file with the same name.
+    Returns BudgetError::IoError on failure.
+
+  Function: sanitize(name: &str) -> String
+    Replaces characters that are invalid in filenames (spaces, slashes, colons)
+    with underscores. Returns the sanitized string.
+
+--------------------------------------------------------------------------------
+INTERFACES EXPOSED
+--------------------------------------------------------------------------------
+- load_ledger(), save_ledger(), update_ledger_entry() — called by the pipeline
+  orchestration in ui (H-2) between reconciliation and sync-to-Schedualizer
+- ensure_cache_dir(), write_cache_entry() — called during pipeline setup and
+  after each successful reconciliation
+
+--------------------------------------------------------------------------------
+DESIGN DECISIONS
+--------------------------------------------------------------------------------
+- Atomic writes (write temp + rename). Reason: prevents partial writes from
+  corrupting the ledger file if the process is interrupted.
+- Empty ledger returned for missing file. Reason: first-run case must work
+  without requiring the user to create an empty file manually.
+- cache entries are human-readable text, not JSON. Reason: the user should
+  be able to open and read them directly.
+
+--------------------------------------------------------------------------------
+UNIT TESTS — WHAT TO VERIFY
+--------------------------------------------------------------------------------
+- load_ledger() returns empty LocalLedger when ledger file does not exist.
+- load_ledger() returns BudgetError::ParseError for malformed JSON.
+- save_ledger() writes a file that load_ledger() can read back identically.
+- update_ledger_entry() adds a new entry when account is not in ledger.
+- update_ledger_entry() updates existing entry when account is found.
+- sanitize() replaces spaces and slashes with underscores.
+- write_cache_entry() creates the file in the cache directory.
+
+Note: All filesystem tests must use a temp directory (std::env::temp_dir() or
+tempfile crate), never the real ledger path.
+
+--------------------------------------------------------------------------------
+BLOCK COMPLETE WHEN
+--------------------------------------------------------------------------------
+[ ] crates/sync/src/ledger_store.rs exists with all 3 functions.
+[ ] crates/sync/src/cache.rs exists with all 3 functions.
+[ ] crates/sync/src/lib.rs exports both modules.
+[ ] cargo check -p sync passes with zero errors.
+[ ] cargo test -p sync passes all filesystem tests using temp directories.

@@ -1,0 +1,75 @@
+================================================================================
+BLOCK A-42 — GLOBAL TIME‑INVARIANCE, CLOCK‑INDEPENDENCE & TEMPORAL‑NEUTRALITY MODEL (NO CODE)
+Module A: Scope (budget-blaster)
+================================================================================
+
+BLOCK ID:       A-42
+MODULE:         A — Scope
+CRATE:          budget-blaster (workspace root)
+DEPENDS ON:     A‑1 through A‑41
+BUILD ORDER:    42 of TBD
+
+PURPOSE
+Define the conceptual rules ensuring Budget Blaster never depends on system
+time, wall‑clock time, time zones, locale‑time formats, or any temporal
+dimension. This block does NOT define timestamp formats, scheduling systems, or
+date‑parsing logic. It only establishes the global constraints that guarantee
+the system behaves identically regardless of when it is used.
+
+This ensures the system never drifts, never changes behavior based on time, and
+never produces time‑dependent outputs.
+
+TIME‑INVARIANCE PRINCIPLES
+1. NO CLOCK DEPENDENCE
+   • No use of system time.
+   • No use of timestamps.
+   • No time‑based branching.
+   • No time‑based validation.
+
+2. NO TEMPORAL STATE
+   • No session timers.
+   • No expiration timers.
+   • No time‑based caching.
+   • No time‑based retention.
+
+3. NO TIME‑ZONE OR LOCALE VARIATION
+   • No locale‑dependent date formats.
+   • No time‑zone conversions.
+   • No region‑dependent temporal logic.
+   • No device‑dependent temporal behavior.
+
+ALLOWED TEMPORAL BEHAVIOR
+• User‑provided dates treated as static data.
+• Deterministic parsing of user‑provided date strings.
+• Deterministic comparison of user‑provided date values.
+
+FORBIDDEN TEMPORAL BEHAVIOR
+• Using system clock for any purpose.
+• Using timers, delays, or scheduling.
+• Using time to influence pipeline behavior.
+• Using time to influence validation or insights.
+
+TIME‑INVARIANCE INVARIANTS
+• Outputs must never vary based on time.
+• Outputs must never vary based on locale.
+• Outputs must never vary based on device.
+• Outputs must always be independent of system clock.
+
+TEMPORAL‑NEUTRALITY INVARIANTS
+• No implicit time assumptions.
+• No hidden time dependencies.
+• No time‑based heuristics.
+• No time‑based degradation or fallback.
+
+NON‑GOALS
+• No date‑format specification.
+• No scheduling system.
+• No time‑series modeling.
+• No temporal analytics.
+
+BLOCK COMPLETE WHEN
+  [ ] All time‑invariance principles accepted
+  [ ] All temporal‑neutrality rules accepted
+  [ ] All invariants accepted
+  [ ] No code written
+  [ ] Time‑invariance model is final and unambiguous

@@ -1,0 +1,79 @@
+================================================================================
+BLOCK A-29 — GLOBAL INTERNATIONALIZATION (I18N), LOCALIZATION (L10N) & CULTURAL‑NEUTRALITY MODEL (NO CODE)
+Module A: Scope (budget-blaster)
+================================================================================
+
+BLOCK ID:       A-29
+MODULE:         A — Scope
+CRATE:          budget-blaster (workspace root)
+DEPENDS ON:     A‑1 through A‑28
+BUILD ORDER:    29 of TBD
+
+PURPOSE
+Define the conceptual rules for internationalization, localization, and
+cultural‑neutrality for Budget Blaster. This block does NOT define translation
+files, locale packs, UI strings, or region‑specific financial rules. It only
+establishes the global constraints that ensure the system remains culturally
+neutral, globally understandable, and safe to localize without altering core
+behavior.
+
+This ensures the system can be adapted to different regions without breaking
+determinism, privacy, or architectural invariants.
+
+I18N PRINCIPLES
+1. CULTURAL NEUTRALITY
+   • No region‑specific idioms.
+   • No culturally loaded metaphors.
+   • No region‑specific financial assumptions.
+   • No culturally biased examples.
+
+2. STRUCTURAL SEPARATION OF CONTENT
+   • All user‑visible strings must be externalizable.
+   • No hard‑coded language in logic.
+   • No locale‑dependent branching in reasoning.
+   • No region‑specific behavior in pipeline stages.
+
+3. DETERMINISTIC LOCALIZATION
+   • Localization must not change system behavior.
+   • Localization must not change data flow.
+   • Localization must not change reasoning outputs except for language.
+   • Localization must not introduce nondeterministic formatting.
+
+ALLOWED LOCALIZATION
+• Translating UI strings.
+• Translating human‑readable summaries.
+• Translating error messages.
+• Translating documentation.
+• Locale‑aware formatting of dates, numbers, and currencies (deterministic only).
+
+FORBIDDEN LOCALIZATION
+• Region‑specific financial logic.
+• Locale‑dependent reasoning templates.
+• Locale‑dependent ingestion behavior.
+• Locale‑dependent sync behavior.
+• Any localization that changes pipeline semantics.
+
+CULTURAL‑NEUTRALITY RULES
+• All examples must be universal.
+• All terminology must be globally understandable.
+• All financial concepts must be defined explicitly.
+• No assumptions about user background, culture, or region.
+
+I18N/L10N INVARIANTS
+• Localization must preserve determinism.
+• Localization must preserve privacy.
+• Localization must preserve offline operation.
+• Localization must not introduce concurrency.
+• Localization must not alter crate boundaries.
+
+NON‑GOALS
+• No translation file format.
+• No locale pack structure.
+• No region‑specific financial rules.
+• No multilingual UI design.
+
+BLOCK COMPLETE WHEN
+  [ ] All I18N principles accepted
+  [ ] All L10N rules accepted
+  [ ] No code written
+  [ ] I18N/L10N model is final and unambiguous

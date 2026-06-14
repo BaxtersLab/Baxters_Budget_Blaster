@@ -1,0 +1,144 @@
+================================================================================
+BLOCK C-1 — CORE TYPES: TRANSACTION, BALANCE, CONFIDENCE, ALERT, ERROR
+Module C: Core Crate (core)
+================================================================================
+
+BLOCK ID:       C-1
+MODULE:         C — Core Crate
+CRATE:          core
+DEPENDS ON:     B-1
+BUILD ORDER:    4 of 15
+
+--------------------------------------------------------------------------------
+PURPOSE
+--------------------------------------------------------------------------------
+Defines all shared data types and the error enum used across every crate in
+the workspace. After this block, every other crate can import the canonical
+types it needs. This block contains no HTTP logic, no filesystem logic, and
+no business logic — only pure type definitions.
+
+--------------------------------------------------------------------------------
+FILES TO CREATE / MODIFY
+--------------------------------------------------------------------------------
+
+FILE: crates/core/src/lib.rs
+Role: Re-exports all public submodules.
+
+  pub mod error;
+  pub mod types;
+
+---
+
+FILE: crates/core/src/error.rs
+Role: Defines the single canonical error type for the entire workspace.
+
+  Enum: BudgetError
+    Variants:
+      UnreadableImage       — OCR returned no usable data
+      AmbiguousData(String) — Multiple interpretations; carries description
+      UnsupportedFormat     — File type not supported by the vision model
+      InternalError(String) — Model or server failure; carries message
+      IoError(String)       — Filesystem read/write failure
+      HttpError(String)     — HTTP call failure (local endpoints only)
+      ParseError(String)    — Response shape validation failure
+      LedgerError(String)   — Local ledger read/write failure
+
+  All variants must implement std::error::Error and std::fmt::Display.
+  BudgetError must implement From<std::io::Error>.
+
+---
+
+FILE: crates/core/src/types.rs
+Role: Defines all canonical data types shared across crates.
+
+  Enum: Confidence
+    Variants: High, Medium, Low
+    Must implement: Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize
+
+  Enum: AlertType
+    Variants: BalanceChange, NewTransactions, NoChange
+    Must implement: Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize
+
+  Struct: Transaction
+    Fields:
+      description: String   — human-readable transaction label as seen on screen
+      amount:      f64      — transaction amount (positive = credit, negative = debit)
+      date:        String   — date string exactly as provided by user or OCR; no parsing
+    Must implement: Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize
+
+  Struct: AccountBalance
+    Fields:
+      account_name:  String          — account name as seen on screen
+      balance:       f64             — current balance as a decimal number
+      transactions:  Vec<Transaction>— zero or more transactions extracted from screen
+      confidence:    Confidence      — model's confidence in the extraction
+    Must implement: Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize
+
+  Struct: ReconcileResult
+    Fields:
+      account_name:  String          — same as AccountBalance.account_name
+      balance:       f64             — same as AccountBalance.balance
+      transactions:  Vec<Transaction>— same as AccountBalance.transactions
+      delta:         f64             — difference between new balance and ledger balance
+      alert_type:    AlertType       — categorization of the change
+    Must implement: Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize
+
+  Struct: SyncPayload
+    Fields:
+      account_name:  String
+      balance:       f64
+      transactions:  Vec<Transaction>
+      delta:         f64
+      alert_type:    AlertType
+    Must implement: Debug, Clone, serde::Serialize, serde::Deserialize
+
+  Struct: SyncResponse
+    Fields:
+      status:          String          — "ack" or "no_action"
+      schedule_update: Option<serde_json::Value>  — optional schedule metadata
+    Must implement: Debug, Clone, serde::Deserialize
+
+--------------------------------------------------------------------------------
+EXTERNAL DEPENDENCIES & INTEGRATION POINTS
+--------------------------------------------------------------------------------
+This crate has no external integrations. All types defined here are consumed
+by vision, audio, reasoning, sync, and ui crates. serde and serde_json are
+the only external crate dependencies needed here.
+
+--------------------------------------------------------------------------------
+INTERFACES EXPOSED
+--------------------------------------------------------------------------------
+All types and the BudgetError enum are public. Every other crate in the
+workspace imports from core. No traits are defined in this block — those
+come in later modules.
+
+--------------------------------------------------------------------------------
+DESIGN DECISIONS
+--------------------------------------------------------------------------------
+- date in Transaction is stored as a raw String rather than a parsed date type.
+  Reason: the GGUF model returns dates in unpredictable formats; parsing is
+  deferred to the user or to a later reasoning step. No clock dependency.
+- amount uses f64. Reason: sufficient for display-level financial data read
+  from screenshots. Not used for authoritative accounting.
+- serde_json::Value for schedule_update. Reason: Schedualizer's schema is
+  owned by a separate app; Budget Blaster accepts whatever it sends without
+  strict parsing.
+
+--------------------------------------------------------------------------------
+UNIT TESTS — WHAT TO VERIFY
+--------------------------------------------------------------------------------
+- Transaction serializes to JSON and deserializes back to an identical struct.
+- AccountBalance with an empty transactions vec serializes/deserializes correctly.
+- ReconcileResult serializes/deserializes correctly including negative delta.
+- BudgetError::IoError can be created from a std::io::Error via From.
+- AlertType variants serialize to the expected lowercase strings.
+
+--------------------------------------------------------------------------------
+BLOCK COMPLETE WHEN
+--------------------------------------------------------------------------------
+[ ] crates/core/src/error.rs exists with BudgetError enum and all variants.
+[ ] crates/core/src/types.rs exists with all 5 structs and 2 enums.
+[ ] crates/core/src/lib.rs re-exports both modules.
+[ ] cargo check -p core passes with zero errors.
+[ ] cargo test -p core passes with all tests green.
+[ ] serde is listed as a dependency in crates/core/Cargo.toml.

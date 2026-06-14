@@ -1,0 +1,78 @@
+================================================================================
+BLOCK A-22 — GLOBAL PERFORMANCE, LATENCY & RESPONSIVENESS MODEL (NO CODE)
+Module A: Scope (budget-blaster)
+================================================================================
+
+BLOCK ID:       A-22
+MODULE:         A — Scope
+CRATE:          budget-blaster (workspace root)
+DEPENDS ON:     A‑1 through A‑21
+BUILD ORDER:    22 of TBD
+
+PURPOSE
+Define the conceptual performance, latency, and responsiveness constraints for
+Budget Blaster. This block does NOT define benchmarks, profiling tools, or
+optimization strategies. It only establishes the global rules for how fast the
+system must feel, how it must behave under load, and what forms of performance
+tuning are allowed or forbidden.
+
+This ensures the system remains predictable, calm, and responsive on all
+supported devices without introducing nondeterminism.
+
+PERFORMANCE PRINCIPLES
+1. DETERMINISTIC PERFORMANCE
+   • No probabilistic optimizations.
+   • No adaptive heuristics.
+   • No dynamic model selection.
+   • No performance behavior that varies across runs.
+
+2. RESPONSIVENESS GUARANTEES
+   • UI must remain interactive at all times.
+   • No long‑blocking operations on the UI thread.
+   • No multi‑second spinners except during explicit user‑initiated processing.
+   • All pipeline operations must provide visible progress states.
+
+3. LATENCY BOUNDARIES
+   • OCR/transcription latency must be bounded and deterministic.
+   • Reasoning latency must be bounded and deterministic.
+   • Sync operations must be atomic and bounded.
+   • No background precomputation.
+
+ALLOWED PERFORMANCE TECHNIQUES
+• Local caching of human‑readable intermediate results.
+• Pre‑validated prompt templates.
+• Pre‑validated schema definitions.
+• Static resource loading.
+
+FORBIDDEN PERFORMANCE TECHNIQUES
+• Speculative execution.
+• Parallel inference.
+• Parallel OCR/transcription.
+• Background warm‑up tasks.
+• Remote acceleration or cloud offloading.
+• Hardware‑specific optimizations that break determinism.
+
+PERFORMANCE INVARIANTS
+• Performance must never compromise correctness.
+• Performance must never compromise determinism.
+• Performance must never compromise privacy.
+• Performance must never introduce concurrency.
+• Performance must never require network access.
+
+DEGRADATION RULES
+• If performance constraints cannot be met → fail closed.
+• No degraded‑quality reasoning.
+• No degraded‑quality OCR/transcription.
+• No degraded‑quality financial outputs.
+
+NON‑GOALS
+• No FPS targets.
+• No device‑specific tuning.
+• No benchmark suite.
+• No hardware requirement specification.
+
+BLOCK COMPLETE WHEN
+  [ ] All performance principles accepted
+  [ ] All latency boundaries accepted
+  [ ] No code written
+  [ ] Performance model is final and unambiguous

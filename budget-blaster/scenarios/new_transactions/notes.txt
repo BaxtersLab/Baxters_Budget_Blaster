@@ -1,0 +1,21 @@
+Scenario: new_transactions
+---
+Description:
+  Screenshot shows same balance as prior ledger entry ($1842.37) but the
+  transactions list now includes 2 new items not seen before.
+
+Input:
+  checking_newtxn_001.png  (simulated — not included, no real bank data)
+
+Expected behavior:
+  - OCR returns AccountBalance with same balance as prior run
+  - delta: 0.0  (balance unchanged)
+  - transactions differ from ledger snapshot → alert_type: new_transactions
+  - sync sent to Schedualizer (alert is not NoChange)
+  - sync.log: delta=+0.00 alert=new_transactions status=sent
+
+Key invariant tested:
+  When balance is identical but transactions changed, the system correctly
+  emits NewTransactions rather than NoChange.
+
+Expected outcome classification: correct

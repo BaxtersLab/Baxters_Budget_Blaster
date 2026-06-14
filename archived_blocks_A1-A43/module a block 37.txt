@@ -1,0 +1,76 @@
+================================================================================
+BLOCK A-37 — GLOBAL PERFORMANCE, LATENCY & RESPONSIVENESS MODEL (NO CODE)
+Module A: Scope (budget-blaster)
+================================================================================
+
+BLOCK ID:       A-37
+MODULE:         A — Scope
+CRATE:          budget-blaster (workspace root)
+DEPENDS ON:     A‑1 through A‑36
+BUILD ORDER:    37 of TBD
+
+PURPOSE
+Define the conceptual rules for performance, latency, and responsiveness within
+Budget Blaster. This block does NOT define optimization techniques, caching
+strategies, or hardware‑specific tuning. It only establishes the global
+constraints that ensure the system remains predictable, bounded, and calm in
+its performance characteristics.
+
+This ensures the system never spikes CPU, never stalls unpredictably, and never
+creates pressure or urgency for the user.
+
+PERFORMANCE PRINCIPLES
+1. BOUNDED LATENCY
+   • All operations must complete within deterministic time windows.
+   • No unbounded loops.
+   • No background processing.
+   • No speculative precomputation.
+
+2. RESPONSIVENESS GUARANTEES
+   • The UI must remain responsive during all operations.
+   • The system must never freeze or lock the interface.
+   • Long operations must be user‑initiated and user‑visible.
+   • No hidden progress states.
+
+3. CALM PERFORMANCE MODEL
+   • No sudden CPU spikes.
+   • No rapid animations tied to performance.
+   • No urgency‑based feedback loops.
+   • No performance‑based behavior changes.
+
+ALLOWED PERFORMANCE BEHAVIOR
+• Deterministic, bounded computations.
+• User‑visible progress indicators.
+• Predictable operation durations.
+• Graceful handling of large inputs via deterministic rejection.
+
+FORBIDDEN PERFORMANCE BEHAVIOR
+• Background threads.
+• Parallel computation.
+• Performance‑based heuristics.
+• Adaptive or dynamic optimization.
+• Any behavior that varies with device performance.
+
+LATENCY INVARIANTS
+• Latency must never depend on network conditions.
+• Latency must never depend on device class.
+• Latency must never depend on locale.
+• Latency must always be deterministic and bounded.
+
+RESPONSIVENESS INVARIANTS
+• The user must always be able to cancel operations.
+• The system must always remain interactive.
+• The system must never block input.
+• The system must never degrade into partial responsiveness.
+
+NON‑GOALS
+• No optimization strategy.
+• No performance metrics.
+• No benchmarking methodology.
+• No hardware‑specific tuning.
+
+BLOCK COMPLETE WHEN
+  [ ] All performance principles accepted
+  [ ] All latency & responsiveness rules accepted
+  [ ] No code written
+  [ ] Performance model is final and unambiguous

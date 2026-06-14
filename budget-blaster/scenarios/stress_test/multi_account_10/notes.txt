@@ -1,0 +1,22 @@
+Stress: 10 concurrent accounts via --run-all
+---
+Setup:
+  10 accounts configured in config.accounts[]
+  10 screenshot files in data/screenshots/ named acct01_*.png through acct10_*.png
+  Ledger starts empty
+
+Expected behavior:
+  orchestrator iterates all 10 accounts in sequence
+  Each account runs independent pipeline: OCR → reconcile → sync
+  Ledger ends with 10 entries, each independent
+  sync.log ends with 10 lines (one per account)
+  Total wall time: ~10× single-account time (sequential, no parallelism)
+
+Stress targets:
+  - No cross-account ledger contamination
+  - No inter-account delta leakage
+  - sync.log has exactly 10 lines (one per account, in order)
+  - Any single-account failure does not abort remaining accounts
+    (orchestrator prints error and continues)
+
+Classification: correct (sequential loop, straightforward)

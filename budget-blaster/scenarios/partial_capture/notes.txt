@@ -1,0 +1,31 @@
+Scenario: partial_capture
+---
+Description:
+  Screenshot was taken with the app partially scrolled — the balance is
+  visible but the transaction list is cut off. Only 1 of ~6 transactions
+  is captured. The account_name is also truncated ("Checki...").
+
+Input:
+  checking_partial_001.png  (simulated — not included, no real bank data)
+
+Expected behavior:
+  - OCR succeeds but with low confidence
+  - account_name might be "Checki" (truncated) → pipeline guard catches empty-ish name
+    Actually: "Checki" is non-empty, so it passes the empty-name guard.
+    This creates a new ledger entry with key "Checki" — different from "Checking".
+
+Identified risk:
+  The pipeline's current guard only checks account_name.trim().is_empty().
+  A truncated name like "Checki" passes that guard but creates a duplicate
+  ledger key that never reconciles against the real "Checking" entry.
+
+Outcome classification: UNSAFE (borderline)
+  - Data is not corrupted, but a shadow entry "Checki" is created
+  - This inflates the ledger with a non-matching account
+  - A future "Checking" run will not pick up this entry as prior context
+
+Regression note:
+  Consider adding a min-length check on account_name (e.g., >= 4 chars minimum)
+  OR a fuzzy-match ledger lookup that merges entries with similar names.
+  For now: document and monitor. Low real-world risk if screenshots are
+  taken carefully (full account name visible).

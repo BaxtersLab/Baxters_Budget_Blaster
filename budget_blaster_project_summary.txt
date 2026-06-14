@@ -1,0 +1,165 @@
+# Budget Blaster — Unified Project Summary (Final)
+
+## System Description
+
+Budget Blaster is a local Rust application that reads screenshots of bank and account balance screens, extracts structured financial data via a local GGUF vision model, reconciles that data against a local ledger, and emits alerts to Schedualizer and optionally triggers RemoteDexter. It never logs into any account, never initiates payments, never automates financial actions, never calls remote APIs, and never retains sensitive data beyond the current operation's working artifacts.
+
+---
+
+## Crate Map
+
+| Crate | Responsibility |
+|---|---|
+| core | Shared types, error shapes, config structs — no external integrations |
+| vision | Screenshot ingestion and OCR request builder — no reasoning logic |
+| audio | Audio memo transcription request builder — no reasoning logic |
+| reasoning | Financial reconciliation logic and prompt builders — pure computation only |
+| sync | Filesystem I/O, Schedualizer integration, RemoteDexter delivery |
+| ui | Optional CLI/desktop interface — no business logic |
+
+---
+
+## Integration Endpoints
+
+### 8080 — GGUF Vision OCR
+POST http://127.0.0.1:8080/v1/chat/completions
+
+Note: Exact message format may vary depending on the local GGUF server implementation. Budget Blaster only requires that the endpoint accept base64 image bytes and return structured text.
+
+Request:
+{
+  "model": "<local-model-name>",
+  "messages": [
+    {
+      "role": "user",
+      "content": [
+        { "type": "image_url", "image_url": { "url": "data:image/png;base64,<bytes>" } },
+        { "type": "text", "text": "<optional prompt>" }
+      ]
+    }
+  ]
+}
+
+Response:
+{
+  "account_name": "string",
+  "balance": "number",
+  "transactions": [
+    { "description": "string", "amount": "number", "date": "string" }
+  ],
+  "confidence": "high | medium | low"
+}
+
+Error:
+{ "error": "unreadable_image | ambiguous_data | unsupported_format | internal_error" }
+
+---
+
+### 8082 — Budget Blaster Reconciliation
+POST http://127.0.0.1:8082/reconcile
+
+Request:
+{
+  "account_name": "string",
+  "balance": "number",
+  "transactions": [
+    { "description": "string", "amount": "number", "date": "string" }
+  ],
+  "confidence": "high | medium | low"
+}
+
+Response:
+{
+  "account_name": "string",
+  "balance": "number",
+  "transactions": [
+    { "description": "string", "amount": "number", "date": "string" }
+  ],
+  "delta": "number",
+  "alert_type": "balance_change | new_transactions | no_change"
+}
+
+Error:
+{ "error": "unreadable_image | ambiguous_data | unsupported_format | internal_error" }
+
+---
+
+### 8083 — Schedualizer Sync
+POST http://127.0.0.1:8083/sync
+
+Budget Blaster -> Schedualizer:
+{
+  "account_name": "string",
+  "balance": "number",
+  "transactions": [
+    { "description": "string", "amount": "number", "date": "string" }
+  ],
+  "delta": "number",
+  "alert_type": "balance_change | new_transactions | no_change"
+}
+
+Schedualizer -> Budget Blaster:
+{
+  "status": "ack | no_action",
+  "schedule_update": {}
+}
+Note: schedule_update is optional — may be empty or contain structured schedule data such as reminders or bill metadata.
+
+---
+
+## Pipeline (5 Steps)
+
+1. Ingest — User selects screenshot; vision crate loads image bytes
+2. OCR — vision crate sends image to GGUF vision model (8080); receives raw balance/transaction data
+3. Parse — reasoning crate validates and structures OCR output into canonical financial shape
+4. Reconcile — reasoning crate compares against local ledger; computes delta and alert type
+5. Emit — sync crate writes result to Schedualizer (8083) and optionally triggers RemoteDexter
+
+---
+
+## Input Shapes
+
+image_bytes    — base64 string, PNG or JPG
+prompt         — string (optional), e.g. "Extract account name, balance, and transactions"
+crop_rect      — { x, y, width, height } (optional), pixel coordinates
+
+---
+
+## Output Shapes
+
+account_name   — string, as it appears on screen
+balance        — number, decimal
+transactions[] — array of { description, amount, date }
+confidence     — enum: high | medium | low
+
+---
+
+## Error Shapes (Canonical)
+
+unreadable_image   — OCR returned no usable data
+ambiguous_data     — Multiple interpretations possible, cannot resolve
+unsupported_format — File type not supported
+internal_error     — Model or server failure
+
+---
+
+## Hard Boundaries
+
+- No login to any account
+- No payment initiation of any kind
+- No financial automation
+- No cloud APIs or remote inference
+- No bank API integrations
+
+---
+
+## RemoteDexter Integration
+
+Can trigger:
+- run_daily_check  — initiates a pipeline run
+- run_manual_check — user-initiated pipeline run
+
+Cannot:
+- Read balances
+- Modify data
+- Automate payments

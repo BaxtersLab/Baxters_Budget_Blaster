@@ -1,0 +1,84 @@
+================================================================================
+BLOCK A-32 — GLOBAL USER‑AGENCY, CONSENT & CONTROL MODEL (NO CODE)
+Module A: Scope (budget-blaster)
+================================================================================
+
+BLOCK ID:       A-32
+MODULE:         A — Scope
+CRATE:          budget-blaster (workspace root)
+DEPENDS ON:     A‑1 through A‑31
+BUILD ORDER:    32 of TBD
+
+PURPOSE
+Define the conceptual rules for user‑agency, consent, and control within Budget
+Blaster. This block does NOT define UI controls, settings screens, toggles, or
+interaction code. It only establishes the architectural constraints that ensure
+the user always remains in full control of the system, its data, and its
+actions.
+
+This ensures the system is never coercive, never autonomous, and never acts
+without explicit user intent.
+
+AGENCY PRINCIPLES
+1. USER‑INITIATED ACTIONS ONLY
+   • No automatic processing.
+   • No background ingestion.
+   • No unsolicited alerts.
+   • No autonomous financial insights.
+
+2. EXPLICIT CONSENT
+   • All data ingestion must be user‑initiated.
+   • All processing must be user‑initiated.
+   • All file writes must be user‑initiated.
+   • All destructive actions must require confirmation.
+
+3. REVERSIBILITY OF ACTIONS
+   • All non‑destructive actions must be reversible.
+   • All destructive actions must require explicit user confirmation.
+   • No irreversible background tasks.
+   • No silent state mutation.
+
+CONTROL RULES
+• The user must be able to stop any operation.
+• The user must be able to see what the system is doing.
+• The user must be able to decline any action.
+• The user must be able to delete all generated data.
+
+ALLOWED AGENCY PATTERNS
+• Explicit "process this" actions.
+• Explicit "save this" actions.
+• Explicit "delete this" actions.
+• Explicit "explain this" actions.
+
+FORBIDDEN AGENCY PATTERNS
+• Auto‑processing of new files.
+• Auto‑saving.
+• Auto‑deleting.
+• Auto‑alerting.
+• Auto‑classification of user data.
+
+CONSENT INVARIANTS
+• Consent must be explicit.
+• Consent must be reversible.
+• Consent must be informed.
+• Consent must never be assumed.
+• Consent must never be bundled.
+
+USER‑CONTROL INVARIANTS
+• The user must always understand what the system will do next.
+• The system must never act without user intent.
+• The system must never override user choices.
+• The system must never hide available actions.
+
+NON‑GOALS
+• No settings UI.
+• No permissions UI.
+• No preference‑management design.
+• No legal or compliance language.
+
+BLOCK COMPLETE WHEN
+  [ ] All agency principles accepted
+  [ ] All consent rules accepted
+  [ ] All control invariants accepted
+  [ ] No code written
+  [ ] User‑agency & consent model is final and unambiguous

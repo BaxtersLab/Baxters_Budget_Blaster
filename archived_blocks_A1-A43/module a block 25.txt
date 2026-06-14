@@ -1,0 +1,78 @@
+================================================================================
+BLOCK A-25 — GLOBAL RESOURCE, STORAGE & FOOTPRINT MODEL (NO CODE)
+Module A: Scope (budget-blaster)
+================================================================================
+
+BLOCK ID:       A-25
+MODULE:         A — Scope
+CRATE:          budget-blaster (workspace root)
+DEPENDS ON:     A‑1 through A‑24
+BUILD ORDER:    25 of TBD
+
+PURPOSE
+Define the global constraints for resource usage, storage footprint, and
+environmental limits for Budget Blaster. This block does NOT define memory
+allocators, file formats, compression algorithms, or OS‑level resource
+management. It only establishes the conceptual boundaries that ensure the
+system remains lightweight, local‑only, predictable, and safe on all supported
+devices.
+
+This ensures the system cannot grow into an unbounded or unstable footprint.
+
+RESOURCE PRINCIPLES
+1. BOUNDED RESOURCE USAGE
+   • All memory usage must be statically bounded per operation.
+   • No unbounded data structures.
+   • No unbounded caches.
+   • No background memory accumulation.
+
+2. BOUNDED STORAGE FOOTPRINT
+   • All persistent data must be minimal and human‑readable.
+   • No binary blobs.
+   • No large model files written at runtime.
+   • No persistent logs beyond structural events.
+
+3. BOUNDED CPU USAGE
+   • No parallel computation.
+   • No speculative execution.
+   • No background CPU tasks.
+   • All CPU‑intensive work must be user‑initiated.
+
+4. BOUNDED FILESYSTEM INTERACTION
+   • All writes must be atomic.
+   • All reads must be deterministic.
+   • No hidden directories.
+   • No background file scanning.
+
+ALLOWED RESOURCE USE
+• Small, human‑readable cache entries.
+• Deterministic, bounded‑size prompt templates.
+• Deterministic, bounded‑size schema definitions.
+• Minimal UI assets.
+
+FORBIDDEN RESOURCE USE
+• Large persistent datasets.
+• Growing logs.
+• Growing caches.
+• Background indexing.
+• Remote storage.
+• Any resource usage that scales with time instead of user action.
+
+RESOURCE INVARIANTS
+• Resource usage must never compromise determinism.
+• Resource usage must never compromise privacy.
+• Resource usage must never require network access.
+• Resource usage must never introduce concurrency.
+• Resource usage must never exceed bounded limits.
+
+NON‑GOALS
+• No memory allocator specification.
+• No storage format specification.
+• No device‑specific optimization.
+• No OS‑level resource management policy.
+
+BLOCK COMPLETE WHEN
+  [ ] All resource principles accepted
+  [ ] All footprint rules accepted
+  [ ] No code written
+  [ ] Resource & footprint model is final and unambiguous

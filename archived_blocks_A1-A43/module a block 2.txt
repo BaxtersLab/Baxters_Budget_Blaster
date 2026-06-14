@@ -1,0 +1,73 @@
+================================================================================
+BLOCK A-2 — EXTERNAL DEPENDENCIES & INTEGRATION CONTRACTS
+Module A: Scope (budget-blaster)
+================================================================================
+
+BLOCK ID:       A-2
+MODULE:         A — Scope
+CRATE:          budget-blaster (workspace root)
+DEPENDS ON:     A-1
+BUILD ORDER:    2 of TBD
+
+PURPOSE
+Defines the deterministic, immutable integration contracts between Budget Blaster
+and all external systems. After this block, all upstream/downstream boundaries
+are fixed. No code is written here. This block establishes the exact interfaces
+Budget Blaster relies on and guarantees that no hidden dependencies exist.
+
+EXTERNAL SYSTEMS
+1. GGUF-Chatbox (local multimodal inference server)
+   - Text reasoning endpoint: POST http://127.0.0.1:8080/v1/chat/completions
+   - Vision OCR endpoint: POST http://127.0.0.1:8082/v1/chat/completions
+   - Audio transcription endpoint: POST http://127.0.0.1:8083/action
+   - Multimodal routing layer: Vision/Audio may be routed to 8080 depending on
+     user toggles (use_main_for_vision / use_main_for_audio).
+   - All communication is local HTTP. No remote access. No cloud fallback.
+
+2. Schedualizer (data tunnel)
+   - Provides structured bill schedules, reminders, receipts, and screenshot
+     metadata.
+   - Receives Budget Blaster alerts and financial warnings.
+   - Communication occurs through a local IPC or file-drop protocol defined in
+     Module F (sync crate). No network dependency.
+
+3. RemoteDexter (delivery channel)
+   - Receives text or audio alerts from Budget Blaster.
+   - Delivers notifications to the user's Android device.
+   - Local network tunnel only. No cloud relay.
+
+4. Local Filesystem
+   - Budget Blaster reads screenshots, audio files, and cached OCR/transcript
+     data from the local machine.
+   - No external storage providers are used.
+
+INTEGRATION CONTRACTS
+GGUF-Chatbox:
+  - Budget Blaster must send OpenAI-compatible JSON for text/vision reasoning.
+  - OCR results are returned as plain text or structured JSON depending on
+    action type.
+  - Audio transcription returns JSON with transcript or error.
+  - Budget Blaster must not attempt to load or modify models.
+
+Schedualizer:
+  - Budget Blaster consumes bill data in a deterministic schema (defined later).
+  - Budget Blaster emits alerts in a deterministic schema (defined later).
+  - No bidirectional state mutation.
+
+RemoteDexter:
+  - Budget Blaster sends pre-generated audio or text payloads.
+  - RemoteDexter handles transport; Budget Blaster does not manage delivery.
+
+NON-GOALS / EXCLUSIONS
+  - No cloud APIs.
+  - No direct bank API integrations.
+  - No model training or fine-tuning.
+  - No remote inference.
+  - No user account system.
+
+BLOCK COMPLETE WHEN
+  [ ] All external systems are listed.
+  [ ] All integration endpoints are fixed and deterministic.
+  [ ] All non-goals are explicitly stated.
+  [ ] No code has been written.
+  [ ] Boundaries between crates and external systems are unambiguous.

@@ -1,0 +1,22 @@
+Scenario: no_change
+---
+Description:
+  Same screenshot (or identical balance and transactions) as the previous
+  run. Ledger already has this entry. Nothing has changed.
+
+Input:
+  checking_clean_001.png  (same file as happy_path, second run)
+
+Expected behavior:
+  - OCR returns same balance and transactions as prior ledger entry
+  - delta: 0.0
+  - transactions identical → alert_type: no_change
+  - sync SKIPPED (NoChange does not trigger Schedualizer push)
+  - sync.log: status=skipped
+
+Key invariant tested:
+  NoChange is cheap — no HTTP call to Schedualizer.
+  Ledger is still updated (last_updated timestamp refreshed).
+  sync.log still gets a line so the run is auditable.
+
+Expected outcome classification: correct

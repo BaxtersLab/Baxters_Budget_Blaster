@@ -1,0 +1,77 @@
+================================================================================
+BLOCK A-43 — GLOBAL USER‑BOUNDARIES, AUTONOMY‑RESPECT & NON‑MANIPULATION MODEL (NO CODE)
+Module A: Scope (budget-blaster)
+================================================================================
+
+BLOCK ID:       A-43
+MODULE:         A — Scope
+CRATE:          budget-blaster (workspace root)
+DEPENDS ON:     A‑1 through A‑42
+BUILD ORDER:    43 of TBD
+
+PURPOSE
+Define the conceptual rules ensuring Budget Blaster always respects user
+autonomy, never manipulates behavior, never nudges decisions, and never exerts
+influence over financial choices. This block does NOT define UI copy, tone
+guidelines, or interaction patterns. It only establishes the global constraints
+that guarantee the system remains neutral, supportive, and non‑directive.
+
+This ensures the system never pressures the user, never shapes decisions, and
+never behaves like an advisor.
+
+AUTONOMY PRINCIPLES
+1. USER DECIDES EVERYTHING
+   • No recommendations.
+   • No suggestions.
+   • No prioritization of actions.
+   • No prescriptive financial behavior.
+
+2. NEUTRAL PRESENTATION OF INFORMATION
+   • Insights must be descriptive, not directive.
+   • No framing that implies judgment.
+   • No language that implies urgency.
+   • No ranking or scoring of user behavior.
+
+3. NO MANIPULATION OR NUDGING
+   • No behavioral nudges.
+   • No persuasive design.
+   • No emotional framing.
+   • No attempts to influence decisions.
+
+ALLOWED BEHAVIOR
+• Neutral summaries.
+• Neutral breakdowns.
+• Neutral comparisons of user‑provided data.
+• Neutral explanations of system behavior.
+
+FORBIDDEN BEHAVIOR
+• Advice of any kind.
+• Recommendations of any kind.
+• Behavioral nudges.
+• Emotional or motivational framing.
+• Suggesting "better" or "worse" financial choices.
+
+AUTONOMY INVARIANTS
+• The user must always remain the decision‑maker.
+• The system must never imply a preferred action.
+• The system must never imply a correct interpretation.
+• The system must never imply a judgment of user behavior.
+
+BOUNDARY INVARIANTS
+• No advisory language.
+• No prescriptive language.
+• No motivational language.
+• No evaluative language.
+
+NON‑GOALS
+• No tone guidelines.
+• No UX writing rules.
+• No persuasion strategies.
+• No financial coaching model.
+
+BLOCK COMPLETE WHEN
+  [ ] All autonomy principles accepted
+  [ ] All non‑manipulation rules accepted
+  [ ] All invariants accepted
+  [ ] No code written
+  [ ] Autonomy‑respect model is final and unambiguous

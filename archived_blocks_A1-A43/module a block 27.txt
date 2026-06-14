@@ -1,0 +1,95 @@
+================================================================================
+BLOCK A-27 — GLOBAL INSTALLATION, UNINSTALL & SYSTEM‑BOUNDARY MODEL (NO CODE)
+Module A: Scope (budget-blaster)
+================================================================================
+
+BLOCK ID:       A-27
+MODULE:         A — Scope
+CRATE:          budget-blaster (workspace root)
+DEPENDS ON:     A‑1 through A‑26
+BUILD ORDER:    27 of TBD
+
+PURPOSE
+Define the conceptual rules for installation, uninstallation, and system‑level
+boundaries for Budget Blaster. This block does NOT define installers, scripts,
+registry edits, OS packaging, or system integration code. It only establishes
+the architectural constraints that ensure the system remains local‑only,
+non‑intrusive, reversible, and fully user‑controlled.
+
+This ensures the system cannot modify or pollute the host environment.
+
+INSTALLATION PRINCIPLES
+1. NON‑INTRUSIVE INSTALLATION
+   • Installation must not modify global system configuration.
+   • Installation must not register background services.
+   • Installation must not add startup tasks.
+   • Installation must not require administrator privileges.
+
+2. SELF‑CONTAINED INSTALLATION
+   • All required assets must be bundled.
+   • No external downloads.
+   • No remote dependency resolution.
+   • No dynamic linking to remote libraries.
+
+3. USER‑VISIBLE INSTALLATION
+   • All installed files must be visible to the user.
+   • No hidden directories.
+   • No hidden caches.
+   • No hidden logs.
+
+UNINSTALL PRINCIPLES
+1. COMPLETE REVERSIBILITY
+   • Uninstall must remove all files created by the system.
+   • No persistent state may remain.
+   • No registry keys or system settings may remain.
+   • No background tasks may remain.
+
+2. NO REMOTE UNINSTALL BEHAVIOR
+   • No remote license checks.
+   • No remote telemetry.
+   • No remote cleanup tasks.
+
+3. USER‑CONTROLLED UNINSTALL
+   • Uninstall must be explicit.
+   • No auto‑uninstall triggers.
+   • No uninstall behavior tied to network state.
+
+SYSTEM‑BOUNDARY RULES
+• Budget Blaster must not modify OS‑level settings.
+• Budget Blaster must not install drivers.
+• Budget Blaster must not register protocols or file associations.
+• Budget Blaster must not hook into system‑wide event streams.
+• Budget Blaster must not require system‑level permissions.
+
+ALLOWED SYSTEM INTERACTIONS
+• Local filesystem reads/writes through sync.
+• Local UI rendering.
+• Local asset loading.
+• Local user‑initiated file selection.
+
+FORBIDDEN SYSTEM INTERACTIONS
+• System‑wide hooks.
+• System‑wide monitoring.
+• Remote activation or licensing.
+• OS‑level configuration changes.
+• Background processes or daemons.
+
+SYSTEM‑BOUNDARY INVARIANTS
+• Installation must preserve determinism.
+• Installation must preserve privacy.
+• Installation must preserve offline operation.
+• Installation must not introduce concurrency.
+• Installation must be fully reversible.
+
+NON‑GOALS
+• No installer UI design.
+• No uninstall UI design.
+• No OS‑specific packaging rules.
+• No update mechanism.
+
+BLOCK COMPLETE WHEN
+  [ ] All installation principles accepted
+  [ ] All uninstall rules accepted
+  [ ] All system‑boundary rules accepted
+  [ ] No code written
+  [ ] Installation & system‑boundary model is final and unambiguous

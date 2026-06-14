@@ -1,0 +1,130 @@
+================================================================================
+BLOCK D-1 — VISION INGESTION: IMAGE LOADING & OCR REQUEST BUILDER
+Module D: Vision Crate (vision)
+================================================================================
+
+BLOCK ID:       D-1
+MODULE:         D — Vision Crate
+CRATE:          vision
+DEPENDS ON:     C-1, C-2
+BUILD ORDER:    6 of 15
+
+--------------------------------------------------------------------------------
+PURPOSE
+--------------------------------------------------------------------------------
+Implements screenshot ingestion and the OCR request builder. After this block,
+the vision crate can load a PNG or JPG from disk, base64-encode it, optionally
+apply a crop rectangle, and produce a fully-formed JSON request body ready to
+send to the GGUF vision endpoint at port 8080. No HTTP calls are made in this
+block — that is D-2.
+
+--------------------------------------------------------------------------------
+EXTERNAL DEPENDENCIES & INTEGRATION POINTS
+--------------------------------------------------------------------------------
+- Reads image files from the local filesystem (PNG, JPG only).
+- Produces request payloads destined for POST http://127.0.0.1:8080/v1/chat/completions.
+- No network calls in this block.
+
+--------------------------------------------------------------------------------
+FILES TO CREATE / MODIFY
+--------------------------------------------------------------------------------
+
+FILE: crates/vision/src/lib.rs
+  Add: pub mod ingest; pub mod request;
+
+FILE: crates/vision/src/ingest.rs
+Role: Loads an image file from disk and returns raw bytes.
+
+  Struct: ImageInput
+    Fields:
+      path:       std::path::PathBuf  — path to the image file
+      crop_rect:  Option<CropRect>    — optional region to crop before sending
+    Must implement: Debug, Clone
+
+  Struct: CropRect
+    Fields:
+      x:      u32
+      y:      u32
+      width:  u32
+      height: u32
+    Must implement: Debug, Clone, serde::Serialize, serde::Deserialize
+
+  Function: load_image_bytes(input: &ImageInput) -> Result<Vec<u8>, BudgetError>
+    Reads the file at input.path into a byte vector.
+    Returns BudgetError::UnsupportedFormat if the extension is not .png or .jpg/.jpeg.
+    Returns BudgetError::IoError if the file cannot be read.
+    If input.crop_rect is Some, crops the image to the specified region before
+    returning bytes. Crop is applied in pixel space.
+    Returns the result as raw PNG bytes (re-encoded after crop if cropped).
+
+FILE: crates/vision/src/request.rs
+Role: Builds the JSON request body for the GGUF vision OCR endpoint.
+
+  Struct: OcrRequest
+    Fields:
+      model:    String                  — from AppConfig.model.model_name
+      messages: Vec<OcrMessage>
+    Must implement: Debug, Clone, serde::Serialize
+
+  Struct: OcrMessage
+    Fields:
+      role:    String                   — always "user"
+      content: Vec<OcrContent>
+    Must implement: Debug, Clone, serde::Serialize
+
+  Enum: OcrContent
+    Variants:
+      ImageUrl { image_url: ImageUrl }
+      Text { text: String }
+    Must implement: Debug, Clone, serde::Serialize
+
+  Struct: ImageUrl
+    Fields:
+      url: String   — "data:image/png;base64,<base64-encoded bytes>"
+    Must implement: Debug, Clone, serde::Serialize
+
+  Function: build_ocr_request(
+      image_bytes: &[u8],
+      model_name: &str,
+      prompt: Option<&str>
+  ) -> OcrRequest
+    Base64-encodes image_bytes.
+    Builds an OcrRequest with one ImageUrl content item and one Text content
+    item (using prompt if provided, or a default prompt if None).
+    Default prompt: "Extract the account name, current balance, and any
+    visible transactions from this screenshot. Return structured data."
+    Returns the assembled OcrRequest.
+
+--------------------------------------------------------------------------------
+INTERFACES EXPOSED
+--------------------------------------------------------------------------------
+- ImageInput, CropRect — consumed by D-2 and ui
+- load_image_bytes() — called by D-2 before building the HTTP request
+- OcrRequest, build_ocr_request() — consumed by D-2 to form the HTTP body
+
+--------------------------------------------------------------------------------
+DESIGN DECISIONS
+--------------------------------------------------------------------------------
+- Supported formats are PNG and JPG only. Reason: these are the common
+  screenshot formats. No BMP, TIFF, or WEBP — keep ingestion simple.
+- Cropping is done before base64-encoding to reduce payload size.
+- Default prompt is defined here so D-2 and ui do not need to hardcode it.
+
+--------------------------------------------------------------------------------
+UNIT TESTS — WHAT TO VERIFY
+--------------------------------------------------------------------------------
+- load_image_bytes() returns BudgetError::UnsupportedFormat for a .bmp file.
+- load_image_bytes() returns BudgetError::IoError for a missing file.
+- load_image_bytes() returns bytes for a valid test PNG.
+- build_ocr_request() with no prompt uses the default prompt string.
+- build_ocr_request() with a custom prompt uses the custom string.
+- The url field in ImageUrl starts with "data:image/png;base64,".
+
+--------------------------------------------------------------------------------
+BLOCK COMPLETE WHEN
+--------------------------------------------------------------------------------
+[ ] crates/vision/src/ingest.rs exists with ImageInput, CropRect, load_image_bytes.
+[ ] crates/vision/src/request.rs exists with OcrRequest, build_ocr_request.
+[ ] crates/vision/src/lib.rs exports both modules.
+[ ] cargo check -p vision passes with zero errors.
+[ ] cargo test -p vision passes all tests for D-1 functionality.

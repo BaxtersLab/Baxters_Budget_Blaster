@@ -1,0 +1,88 @@
+================================================================================
+BLOCK A-34 — GLOBAL FAILURE‑MODES, ERROR‑TAXONOMY & RECOVERY‑BEHAVIOR MODEL (NO CODE)
+Module A: Scope (budget-blaster)
+================================================================================
+
+BLOCK ID:       A-34
+MODULE:         A — Scope
+CRATE:          budget-blaster (workspace root)
+DEPENDS ON:     A‑1 through A‑33
+BUILD ORDER:    34 of TBD
+
+PURPOSE
+Define the conceptual rules for how Budget Blaster classifies failures, handles
+errors, and performs recovery. This block does NOT define error strings, UI
+flows, retry logic, or exception code. It only establishes the architectural
+constraints that ensure all failures are deterministic, reversible, safe, and
+aligned with Scope invariants.
+
+This ensures the system never enters undefined states, never recovers in
+nondeterministic ways, and never hides failure from the user.
+
+ERROR PRINCIPLES
+1. DETERMINISTIC FAILURES
+   • All failures must follow canonical shapes.
+   • No probabilistic or environment‑dependent failures.
+   • No nondeterministic retry behavior.
+   • No silent fallback modes.
+
+2. FAIL‑CLOSED MODEL
+   • On invalid data → fail closed.
+   • On schema mismatch → fail closed.
+   • On pipeline invariant violation → fail closed.
+   • On unexpected state → fail closed.
+
+3. USER‑VISIBLE FAILURES
+   • All failures must be visible to the user.
+   • No hidden logs.
+   • No silent corrections.
+   • No silent data transformations.
+
+ERROR TAXONOMY (CONCEPTUAL)
+• INGESTION ERRORS — malformed input, unreadable OCR/audio, unsupported formats.
+• REASONING ERRORS — invalid shapes, missing fields, invariant violations.
+• SYNC ERRORS — filesystem mismatch, atomicity failure, permission denial.
+• UI ERRORS — invalid state transitions, missing summaries, shape mismatch.
+• SCOPE ERRORS — out‑of‑scope requests, forbidden operations, boundary violations.
+
+ALLOWED RECOVERY BEHAVIOR
+• Stop the pipeline.
+• Surface a deterministic error shape.
+• Request missing data.
+• Request clarification.
+• Allow the user to retry manually.
+
+FORBIDDEN RECOVERY BEHAVIOR
+• Automatic retries.
+• Automatic corrections.
+• Heuristic recovery.
+• Silent fallback to degraded reasoning.
+• Silent fallback to degraded ingestion.
+• Silent fallback to degraded sync.
+
+RECOVERY INVARIANTS
+• Recovery must be user‑initiated.
+• Recovery must be deterministic.
+• Recovery must never mutate data silently.
+• Recovery must never bypass validation.
+• Recovery must never violate Scope boundaries.
+
+ERROR‑HANDLING INVARIANTS
+• Errors must never leak sensitive data.
+• Errors must never reveal internal prompts.
+• Errors must never reveal raw OCR/transcription.
+• Errors must never depend on locale or device.
+• Errors must always be human‑readable.
+
+NON‑GOALS
+• No error‑message copy.
+• No UI design for error states.
+• No exception‑handling code.
+• No retry‑logic specification.
+
+BLOCK COMPLETE WHEN
+  [ ] All failure‑mode rules accepted
+  [ ] All error‑taxonomy rules accepted
+  [ ] All recovery‑behavior rules accepted
+  [ ] No code written
+  [ ] Failure‑mode & recovery model is final and unambiguous

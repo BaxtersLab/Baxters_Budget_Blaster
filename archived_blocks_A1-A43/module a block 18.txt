@@ -1,0 +1,75 @@
+================================================================================
+BLOCK A-18 — GLOBAL MAINTAINABILITY & EVOLUTION MODEL (NO CODE)
+Module A: Scope (budget-blaster)
+================================================================================
+
+BLOCK ID:       A-18
+MODULE:         A — Scope
+CRATE:          budget-blaster (workspace root)
+DEPENDS ON:     A‑1 through A‑17
+BUILD ORDER:    18 of TBD
+
+PURPOSE
+Define the long‑term maintainability and evolution constraints for Budget
+Blaster. This block does NOT define refactor plans, versioning schemes, or
+tooling. It only establishes the conceptual rules that ensure the system
+remains stable, predictable, and easy to evolve without breaking guarantees.
+
+This ensures the architecture remains coherent as new features are added.
+
+MAINTAINABILITY PRINCIPLES
+1. STRICT MODULE BOUNDARIES
+   • No crate may expand its domain without an approved scope update.
+   • No crate may absorb responsibilities from another crate.
+   • No cross‑crate leakage of logic.
+
+2. IMMUTABLE ARCHITECTURAL CONTRACTS
+   • Dependency graph is frozen (A‑4).
+   • Data flow is frozen (A‑5).
+   • Error model is frozen (A‑6).
+   • State model is frozen (A‑9).
+   • Any change requires a new scope module.
+
+3. DETERMINISTIC EVOLUTION
+   • New features must not introduce nondeterminism.
+   • New features must not introduce concurrency.
+   • New features must not introduce remote dependencies.
+
+4. DOCUMENTATION REQUIREMENTS
+   • Every new feature must include a scope block.
+   • Every new crate or module must include a rationale.
+   • All changes must be traceable to a scope decision.
+
+ALLOWED EVOLUTION
+• Adding new reasoning capabilities.
+• Adding new UI presentation modes.
+• Adding new structured financial inputs.
+• Adding new alert types.
+• Adding new local‑only integrations.
+
+FORBIDDEN EVOLUTION
+• Adding cloud features.
+• Adding remote APIs.
+• Adding background services.
+• Adding parallel inference.
+• Adding user accounts or identity systems.
+• Adding persistent state outside sync.
+
+EVOLUTION INVARIANTS
+• All new features must remain local‑only.
+• All new features must remain deterministic.
+• All new features must follow the pipeline.
+• All new features must preserve crate boundaries.
+• All new features must preserve offline operation.
+
+NON‑GOALS
+• No versioning scheme.
+• No migration strategy.
+• No deprecation policy.
+• No release process.
+
+BLOCK COMPLETE WHEN
+  [ ] All maintainability principles accepted
+  [ ] All evolution rules accepted
+  [ ] No code written
+  [ ] Evolution model is final and unambiguous

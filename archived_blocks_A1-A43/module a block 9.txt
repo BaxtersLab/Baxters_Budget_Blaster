@@ -1,0 +1,80 @@
+================================================================================
+BLOCK A-9 — GLOBAL STATE MODEL (STATELESSNESS RULES, NO CODE)
+Module A: Scope (budget-blaster)
+================================================================================
+
+BLOCK ID:       A-9
+MODULE:         A — Scope
+CRATE:          budget-blaster (workspace root)
+DEPENDS ON:     A‑1, A‑2, A‑3, A‑4, A‑5, A‑6, A‑7, A‑8
+BUILD ORDER:    9 of TBD
+
+PURPOSE
+Define the global state model for Budget Blaster. This block establishes the
+rules governing what state may exist, where it may exist, and how it may be
+accessed. No code, no structs, no persistence formats — only the conceptual
+state boundaries.
+
+This ensures the system remains deterministic, local‑first, and free of hidden
+mutable state.
+
+TOP‑LEVEL STATE CATEGORIES
+1. EPHEMERAL STATE
+   • In‑memory request context
+   • Temporary OCR/transcript buffers
+   • Prompt assembly fragments
+   • Reasoning intermediate values
+   • UI session state
+
+2. PERSISTENT STATE
+   • Configuration files (read‑only at runtime)
+   • Local cache entries (OCR text, transcripts)
+   • Schedualizer alert output files
+   • RemoteDexter delivery queue files
+
+3. DERIVED STATE
+   • Safe‑to‑spend calculations
+   • Forecast results
+   • Reconciliation summaries
+   • Category overage detection
+   • All derived state must be reproducible from inputs
+
+STATE LOCATION RULES
+• core crate: may hold no persistent state
+• vision/audio crates: may hold ephemeral state only
+• reasoning crate: may hold ephemeral state only
+• sync crate: may read/write persistent state
+• ui crate: may hold ephemeral UI state only
+
+STATE MUTATION RULES
+• No crate may mutate configuration at runtime
+• No crate may mutate another crate's internal state
+• All persistent state must be written only by sync
+• All ephemeral state must be discarded after each operation
+• No global mutable singletons allowed
+
+STATE INVARIANTS
+• All persistent state must be local‑only
+• All state transitions must be deterministic
+• No hidden caches
+• No background threads maintaining state
+• No remote storage or cloud persistence
+
+FORBIDDEN STATE
+• User accounts
+• Tokens, credentials, or secrets
+• Remote session identifiers
+• Long‑lived in‑memory caches
+• Any state that cannot be reconstructed from inputs
+
+NON‑GOALS
+• No schema definitions
+• No serialization formats
+• No concurrency model
+• No locking or synchronization primitives
+
+BLOCK COMPLETE WHEN
+  [ ] All state categories accepted
+  [ ] All state rules accepted
+  [ ] No code written
+  [ ] State model is final and unambiguous

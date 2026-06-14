@@ -1,0 +1,112 @@
+================================================================================
+BLOCK D-2 — VISION HTTP CLIENT & OCR RESPONSE PARSER
+Module D: Vision Crate (vision)
+================================================================================
+
+BLOCK ID:       D-2
+MODULE:         D — Vision Crate
+CRATE:          vision
+DEPENDS ON:     D-1
+BUILD ORDER:    7 of 15
+
+--------------------------------------------------------------------------------
+PURPOSE
+--------------------------------------------------------------------------------
+Implements the HTTP client that sends an OcrRequest to port 8080 and parses
+the response into a canonical AccountBalance. After this block, the vision
+crate has a single public function that accepts an image path and config, and
+returns a fully structured AccountBalance or a BudgetError. This is the only
+block in the workspace that calls port 8080.
+
+--------------------------------------------------------------------------------
+EXTERNAL DEPENDENCIES & INTEGRATION POINTS
+--------------------------------------------------------------------------------
+External system: GGUF-Chatbox vision server
+  - URL: POST http://127.0.0.1:8080/v1/chat/completions
+  - Must be running locally before this function is called.
+  - Budget Blaster does not start, stop, or manage the GGUF server.
+  - If the server is unreachable, BudgetError::HttpError is returned.
+
+--------------------------------------------------------------------------------
+FILES TO CREATE / MODIFY
+--------------------------------------------------------------------------------
+
+FILE: crates/vision/src/client.rs
+Role: HTTP client for the GGUF vision OCR endpoint.
+
+  Function: run_ocr(
+      input: &ImageInput,
+      config: &AppConfig
+  ) -> Result<AccountBalance, BudgetError>
+
+    Step 1 — Call load_image_bytes(input) from D-1.
+              Return BudgetError on failure.
+
+    Step 2 — Call build_ocr_request(bytes, model_name, Some(prompt)) from D-1.
+              Use config.model.model_name and config.model.ocr_prompt.
+
+    Step 3 — Serialize OcrRequest to JSON.
+
+    Step 4 — POST the JSON to config.endpoints.vision_ocr_url.
+              Set Content-Type: application/json.
+              Use a blocking HTTP client (reqwest blocking feature).
+              Return BudgetError::HttpError if the server is unreachable.
+
+    Step 5 — Deserialize the response body.
+              If the response contains an "error" key, map it to the
+              appropriate BudgetError variant:
+                "unreadable_image"   -> BudgetError::UnreadableImage
+                "ambiguous_data"     -> BudgetError::AmbiguousData(msg)
+                "unsupported_format" -> BudgetError::UnsupportedFormat
+                "internal_error"     -> BudgetError::InternalError(msg)
+
+    Step 6 — Parse the response into AccountBalance.
+              account_name, balance, transactions[], confidence must all be present.
+              Return BudgetError::ParseError if any required field is missing.
+
+    Step 7 — Return the AccountBalance.
+
+FILE: crates/vision/src/lib.rs
+  Add: pub mod client;
+  Re-export: pub use client::run_ocr;
+
+--------------------------------------------------------------------------------
+INTERFACES EXPOSED
+--------------------------------------------------------------------------------
+- run_ocr(input: &ImageInput, config: &AppConfig) -> Result<AccountBalance, BudgetError>
+  This is the single public entry point for the entire vision crate.
+  All downstream crates (sync, ui) call this function.
+
+--------------------------------------------------------------------------------
+DESIGN DECISIONS
+--------------------------------------------------------------------------------
+- Blocking HTTP (reqwest with blocking feature) rather than async.
+  Reason: the pipeline is single-track and synchronous per A-1. Async is
+  not needed and would require a runtime in every crate.
+- The function owns the full pipeline from image bytes to AccountBalance.
+  Reason: keeps the vision crate's public surface minimal — one function in,
+  one result out.
+
+--------------------------------------------------------------------------------
+UNIT TESTS — WHAT TO VERIFY
+--------------------------------------------------------------------------------
+- run_ocr() with a mocked HTTP server returning a valid JSON response returns
+  a correctly populated AccountBalance.
+- run_ocr() with a mocked server returning { "error": "unreadable_image" }
+  returns BudgetError::UnreadableImage.
+- run_ocr() with a server that refuses the connection returns
+  BudgetError::HttpError.
+- run_ocr() with a server returning malformed JSON returns
+  BudgetError::ParseError.
+
+Note: Use a local mock HTTP server (e.g., mockito) for all tests.
+Real GGUF-Chatbox must not be called during tests.
+
+--------------------------------------------------------------------------------
+BLOCK COMPLETE WHEN
+--------------------------------------------------------------------------------
+[ ] crates/vision/src/client.rs exists with run_ocr function.
+[ ] run_ocr is re-exported from crates/vision/src/lib.rs.
+[ ] reqwest (blocking) is listed in crates/vision/Cargo.toml.
+[ ] cargo check -p vision passes with zero errors.
+[ ] cargo test -p vision passes all tests including mocked HTTP tests.

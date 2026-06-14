@@ -1,0 +1,174 @@
+================================================================================
+BLOCK B-1 — CARGO WORKSPACE, CRATE STUBS & PROJECT SCAFFOLD
+Module B: Scaffold (budget-blaster workspace)
+================================================================================
+
+BLOCK ID:       B-1
+MODULE:         B — Scaffold
+CRATE:          budget-blaster (workspace root)
+DEPENDS ON:     A-1, A-2
+BUILD ORDER:    3 of 15
+
+--------------------------------------------------------------------------------
+PURPOSE
+--------------------------------------------------------------------------------
+Creates the complete Cargo workspace manifest, all six crate stub directories,
+and all stub Cargo.toml files. After this block, the workspace compiles clean
+with zero logic — only empty lib.rs or main.rs files and correct manifests.
+This block also creates the .gitignore. No business logic is written here.
+
+--------------------------------------------------------------------------------
+FILES TO CREATE / MODIFY
+--------------------------------------------------------------------------------
+
+FILE: Cargo.toml (workspace root)
+Role: Declares the Cargo workspace and lists all member crates.
+
+Contents:
+  [workspace]
+  members = [
+      "crates/core",
+      "crates/vision",
+      "crates/audio",
+      "crates/reasoning",
+      "crates/sync",
+      "crates/ui",
+  ]
+  resolver = "2"
+
+  [workspace.package]
+  edition = "2021"
+  version = "0.1.0"
+
+  [workspace.dependencies]
+  # Populated in later modules — empty here.
+
+---
+
+FILE: .gitignore (workspace root)
+Role: Prevents build artifacts, secrets, and OS noise from entering git.
+
+Contents must include at minimum:
+  /target
+  Cargo.lock (only if publishing a library; keep for binaries)
+  .env
+  *.pem
+  *.key
+  .DS_Store
+  Thumbs.db
+  desktop.ini
+  *.swp
+  *.swo
+  *~
+  *.log
+  *.tmp
+  *.bak
+  __pycache__/
+  *.pyc
+
+---
+
+FILE: crates/core/Cargo.toml
+  [package]
+  name = "core"
+  version.workspace = true
+  edition.workspace = true
+
+  [dependencies]
+  # Populated in Module C.
+
+FILE: crates/core/src/lib.rs
+  Contents: empty (pub mod declarations added in Module C)
+
+---
+
+FILE: crates/vision/Cargo.toml
+  [package]
+  name = "vision"
+  version.workspace = true
+  edition.workspace = true
+
+  [dependencies]
+  core = { path = "../core" }
+  # Additional deps added in Module D.
+
+FILE: crates/vision/src/lib.rs
+  Contents: empty
+
+---
+
+FILE: crates/audio/Cargo.toml
+  [package]
+  name = "audio"
+  version.workspace = true
+  edition.workspace = true
+
+  [dependencies]
+  core = { path = "../core" }
+
+FILE: crates/audio/src/lib.rs
+  Contents: empty
+
+---
+
+FILE: crates/reasoning/Cargo.toml
+  [package]
+  name = "reasoning"
+  version.workspace = true
+  edition.workspace = true
+
+  [dependencies]
+  core = { path = "../core" }
+
+FILE: crates/reasoning/src/lib.rs
+  Contents: empty
+
+---
+
+FILE: crates/sync/Cargo.toml
+  [package]
+  name = "sync"
+  version.workspace = true
+  edition.workspace = true
+
+  [dependencies]
+  core      = { path = "../core" }
+  vision    = { path = "../vision" }
+  audio     = { path = "../audio" }
+  reasoning = { path = "../reasoning" }
+
+FILE: crates/sync/src/lib.rs
+  Contents: empty
+
+---
+
+FILE: crates/ui/Cargo.toml
+  [package]
+  name = "ui"
+  version.workspace = true
+  edition.workspace = true
+
+  [[bin]]
+  name = "budget-blaster"
+  path = "src/main.rs"
+
+  [dependencies]
+  core      = { path = "../crates/core" }
+  vision    = { path = "../crates/vision" }
+  audio     = { path = "../crates/audio" }
+  reasoning = { path = "../crates/reasoning" }
+  sync      = { path = "../crates/sync" }
+
+FILE: crates/ui/src/main.rs
+  Contents: fn main() {}
+
+--------------------------------------------------------------------------------
+BLOCK COMPLETE WHEN
+--------------------------------------------------------------------------------
+[ ] Workspace root Cargo.toml exists and lists all 6 members.
+[ ] All 6 crate directories exist under crates/.
+[ ] All 6 crate Cargo.toml files exist with correct names and paths.
+[ ] All 6 lib.rs / main.rs stub files exist.
+[ ] .gitignore exists at workspace root.
+[ ] cargo check (workspace) passes with zero errors and zero warnings.
+[ ] No business logic has been written.

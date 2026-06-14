@@ -1,0 +1,131 @@
+================================================================================
+BLOCK G-3 — SYNC HTTP SERVER (PORT 8082) & REMOTEDEXTER TRIGGER
+Module G: Sync Crate (sync)
+================================================================================
+
+BLOCK ID:       G-3
+MODULE:         G — Sync Crate
+CRATE:          sync
+DEPENDS ON:     G-2
+BUILD ORDER:    13 of 15
+
+--------------------------------------------------------------------------------
+PURPOSE
+--------------------------------------------------------------------------------
+Implements two things: (1) the Budget Blaster HTTP server that listens on port
+8082 and serves the /reconcile endpoint, and (2) the RemoteDexter trigger
+client. After this block, Budget Blaster can accept incoming reconciliation
+requests from external callers (such as RemoteDexter) and can send trigger
+commands to RemoteDexter.
+
+--------------------------------------------------------------------------------
+CONTEXT — WHY THIS EXISTS
+--------------------------------------------------------------------------------
+Per A-2, Budget Blaster SERVES port 8082. This means it runs a lightweight
+local HTTP server that accepts POST /reconcile requests. A caller (RemoteDexter
+or a future integration) can POST an AccountBalance payload and receive a
+ReconcileResult. The server is not a daemon — it is started by the ui entry
+point and runs only while the app is running.
+
+RemoteDexter is a delivery channel that can trigger pipeline runs. Budget
+Blaster sends it trigger commands; RemoteDexter handles delivery to the user's
+device.
+
+--------------------------------------------------------------------------------
+EXTERNAL DEPENDENCIES & INTEGRATION POINTS
+--------------------------------------------------------------------------------
+Port 8082 — Budget Blaster serves this:
+  POST /reconcile
+  Receives: AccountBalance JSON
+  Returns:  ReconcileResult JSON or error JSON
+
+RemoteDexter — Budget Blaster calls this:
+  URL: stored in AppConfig (to be added as remote_dexter_url in EndpointConfig)
+  Sends: trigger command string ("run_daily_check" or "run_manual_check")
+  Receives: ack or error
+
+--------------------------------------------------------------------------------
+FILES TO CREATE / MODIFY
+--------------------------------------------------------------------------------
+
+FILE: crates/sync/src/server.rs
+Role: The lightweight HTTP server for the /reconcile endpoint.
+
+  Function: start_server(
+      config: std::sync::Arc<AppConfig>,
+      ledger: std::sync::Arc<std::sync::Mutex<LocalLedger>>
+  ) -> Result<(), BudgetError>
+
+    Starts a blocking HTTP server on 127.0.0.1:8082.
+    Handles POST /reconcile:
+      1. Deserialize request body as AccountBalance.
+         Return 400 + error JSON on parse failure.
+      2. Lock the ledger mutex, find the ledger entry for account_name.
+      3. Build ReconcileInput { current, ledger_entry }.
+      4. Call reasoning::reconcile(input).
+      5. Call update_ledger_entry() and save_ledger().
+      6. Return ReconcileResult as JSON with status 200.
+    Returns BudgetError::InternalError if the server fails to bind port 8082.
+
+    Use: tiny_http or a similar minimal HTTP crate (not axum/actix — keep it
+    lightweight and blocking-compatible).
+
+FILE: crates/sync/src/remote_dexter.rs
+Role: Sends trigger commands to RemoteDexter.
+
+  Function: trigger_remote_dexter(
+      trigger: &str,
+      config: &AppConfig
+  ) -> Result<(), BudgetError>
+
+    POSTs { "trigger": trigger } to config.endpoints.remote_dexter_url.
+    Allowed values for trigger: "run_daily_check", "run_manual_check".
+    Returns BudgetError::HttpError if RemoteDexter is unreachable.
+    Returns Ok(()) on success (response body is ignored).
+    Note: If remote_dexter_url is empty or not configured, returns Ok(())
+    silently — RemoteDexter is optional.
+
+FILE: crates/core/src/config.rs (modify EndpointConfig)
+  Add field: remote_dexter_url: String  — default: "" (empty = disabled)
+
+FILE: crates/sync/src/lib.rs
+  Add: pub mod server; pub mod remote_dexter;
+  Re-export: pub use server::start_server;
+  Re-export: pub use remote_dexter::trigger_remote_dexter;
+
+--------------------------------------------------------------------------------
+INTERFACES EXPOSED
+--------------------------------------------------------------------------------
+- start_server(config, ledger) — called by ui (H-1) at app startup
+- trigger_remote_dexter(trigger, config) — called by H-2 after emit step
+
+--------------------------------------------------------------------------------
+DESIGN DECISIONS
+--------------------------------------------------------------------------------
+- tiny_http (or equivalent minimal crate) instead of a full web framework.
+  Reason: Budget Blaster's server handles exactly one route. A full framework
+  adds unnecessary compile-time and runtime overhead.
+- RemoteDexter is optional: empty URL = disabled, no error.
+  Reason: the app must work correctly when RemoteDexter is not installed.
+- Ledger is wrapped in Arc<Mutex<>> so the server thread can update it.
+  This is the only shared mutable state in the application.
+
+--------------------------------------------------------------------------------
+UNIT TESTS — WHAT TO VERIFY
+--------------------------------------------------------------------------------
+- start_server() with a mocked reconcile call processes a valid AccountBalance
+  and returns a ReconcileResult.
+- start_server() returns 400 for a malformed request body.
+- trigger_remote_dexter() with an empty URL returns Ok(()) without making
+  any network call.
+- trigger_remote_dexter() with an unreachable URL returns BudgetError::HttpError.
+
+--------------------------------------------------------------------------------
+BLOCK COMPLETE WHEN
+--------------------------------------------------------------------------------
+[ ] crates/sync/src/server.rs exists with start_server function.
+[ ] crates/sync/src/remote_dexter.rs exists with trigger_remote_dexter.
+[ ] remote_dexter_url field added to EndpointConfig in core/src/config.rs.
+[ ] crates/sync/src/lib.rs exports both new modules.
+[ ] cargo check -p sync passes with zero errors.
+[ ] cargo test -p sync passes all server and RemoteDexter tests.

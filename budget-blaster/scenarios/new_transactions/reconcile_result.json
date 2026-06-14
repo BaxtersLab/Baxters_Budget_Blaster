@@ -1,0 +1,13 @@
+{
+  "account_name": "Checking",
+  "balance": 1842.37,
+  "transactions": [
+    { "description": "KROGER #1042", "amount": -67.14, "date": "2026-06-07" },
+    { "description": "SHELL GAS STATION", "amount": -45.00, "date": "2026-06-06" },
+    { "description": "NETFLIX", "amount": -15.99, "date": "2026-06-05" },
+    { "description": "TARGET #0492", "amount": -38.50, "date": "2026-06-08" },
+    { "description": "COFFEE SHOP", "amount": -6.25, "date": "2026-06-09" }
+  ],
+  "delta": 0.0,
+  "alert_type": "new_transactions"
+}

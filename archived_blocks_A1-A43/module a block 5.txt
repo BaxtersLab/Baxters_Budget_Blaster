@@ -1,0 +1,72 @@
+================================================================================
+BLOCK A-5 — GLOBAL DATA FLOW (END‑TO‑END PIPELINE, NO CODE)
+Module A: Scope (budget-blaster)
+================================================================================
+
+BLOCK ID:       A-5
+MODULE:         A — Scope
+CRATE:          budget-blaster (workspace root)
+DEPENDS ON:     A-1, A-2, A-3, A-4
+BUILD ORDER:    5 of TBD
+
+PURPOSE
+Define the complete, deterministic, end‑to‑end data flow for Budget Blaster.
+This block describes how data moves through the system from ingestion to output.
+No code, no algorithms, no formats — only the pipeline topology.
+
+This becomes the canonical reference for all future modules.
+
+GLOBAL PIPELINE (HIGH‑LEVEL)
+1. INGESTION LAYER
+   a. Screenshots (from Schedualizer or filesystem)
+   b. Audio memos (from Schedualizer or filesystem)
+   c. Structured bill/reminder data (from Schedualizer)
+
+2. NORMALIZATION LAYER
+   a. Vision crate:
+        - Prepares OCR request payloads
+        - Sends to GGUF‑Chatbox (8082 or routed 8080)
+        - Receives raw OCR text
+   b. Audio crate:
+        - Prepares transcription request payloads
+        - Sends to GGUF‑Chatbox Whisper (8083)
+        - Receives transcript text
+
+3. REASONING LAYER
+   a. reasoning crate:
+        - Accepts normalized text (OCR or transcript)
+        - Accepts structured bill data
+        - Builds deterministic prompt structures
+        - Sends reasoning requests to GGUF‑Chatbox (8080)
+        - Receives structured financial insights
+
+4. SYNCHRONIZATION LAYER
+   a. sync crate:
+        - Writes alerts back to Schedualizer
+        - Sends notifications to RemoteDexter
+        - Manages local filesystem caching
+
+5. PRESENTATION LAYER
+   a. ui crate:
+        - Displays results
+        - Provides optional CLI or desktop interface
+        - Contains no business logic
+
+PIPELINE GUARANTEES
+• All data flows are unidirectional.
+• No crate performs work outside its domain.
+• No crate reaches "backwards" into earlier stages.
+• No crate bypasses the reasoning crate for financial logic.
+• All external communication is local‑only.
+
+PIPELINE NON‑GOALS
+• No real‑time streaming.
+• No cloud inference.
+• No direct bank API access.
+• No cross‑crate mutation of internal state.
+
+BLOCK COMPLETE WHEN
+  [ ] All pipeline stages are accepted.
+  [ ] No code has been written.
+  [ ] Data flow is deterministic and final.
+  [ ] No ambiguity exists in crate responsibilities.

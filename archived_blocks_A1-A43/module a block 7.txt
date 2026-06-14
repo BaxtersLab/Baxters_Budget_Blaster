@@ -1,0 +1,64 @@
+================================================================================
+BLOCK A-7 — GLOBAL CONFIGURATION MODEL (NO CODE, NO STRUCTS)
+Module A: Scope (budget-blaster)
+================================================================================
+
+BLOCK ID:       A-7
+MODULE:         A — Scope
+CRATE:          budget-blaster (workspace root)
+DEPENDS ON:     A-1, A-2, A-3, A-4, A-5, A-6
+BUILD ORDER:    7 of TBD
+
+PURPOSE
+Define the complete conceptual configuration model for Budget Blaster.
+This block does NOT define Rust structs, enums, or defaults. It only specifies
+the configuration domains, their responsibilities, and the global invariants.
+
+This ensures all crates share a unified understanding of configuration before
+any implementation begins.
+
+CONFIGURATION DOMAINS
+1. SYSTEM CONFIG
+   • Paths to local data directories
+   • Cache enable/disable flags
+   • Logging mode (none/basic/debug)
+   • Local filesystem behavior rules
+
+2. INTEGRATION CONFIG
+   • GGUF‑Chatbox endpoint addresses (8080/8082/8083)
+   • Schedualizer input/output directories
+   • RemoteDexter delivery endpoint (local network only)
+   • Whisper availability flag (derived from Schedualizer or user settings)
+
+3. USER CONFIG
+   • User‑defined budget categories
+   • User‑defined alert thresholds
+   • User‑defined safe‑to‑spend rules
+   • User‑defined notification preferences
+
+4. PIPELINE CONFIG
+   • OCR routing mode (dedicated vs. main model)
+   • Audio routing mode (dedicated vs. main model)
+   • Reasoning model behavior flags (strict/lenient parsing)
+   • Cache retention policy
+
+GLOBAL CONFIGURATION INVARIANTS
+• All configuration must be local‑only.
+• No configuration may reference cloud endpoints.
+• No configuration may contain credentials or tokens.
+• All configuration must be deterministic and serializable.
+• No crate may mutate configuration at runtime.
+• Only the sync crate may load or persist configuration.
+• All crates must treat configuration as read‑only.
+
+CONFIGURATION NON‑GOALS
+• No environment variable support.
+• No remote configuration.
+• No dynamic reloading.
+• No user accounts or profiles.
+
+BLOCK COMPLETE WHEN
+  [ ] All configuration domains accepted
+  [ ] All invariants accepted
+  [ ] No code written
+  [ ] Configuration model is final and unambiguous

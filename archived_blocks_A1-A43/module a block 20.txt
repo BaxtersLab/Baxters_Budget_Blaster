@@ -1,0 +1,77 @@
+================================================================================
+BLOCK A-20 — GLOBAL EXTENSIBILITY & INTEGRATION BOUNDARY MODEL (NO CODE)
+Module A: Scope (budget-blaster)
+================================================================================
+
+BLOCK ID:       A-20
+MODULE:         A — Scope
+CRATE:          budget-blaster (workspace root)
+DEPENDS ON:     A‑1 through A‑19
+BUILD ORDER:    20 of TBD
+
+PURPOSE
+Define the conceptual boundaries for all future integrations and extensibility
+mechanisms in Budget Blaster. This block does NOT define APIs, adapters,
+plugins, or code. It only establishes what kinds of integrations are allowed,
+forbidden, and how new capabilities must interface with the existing pipeline.
+
+This ensures the system remains local‑only, deterministic, and architecturally
+coherent as it grows.
+
+EXTENSIBILITY PRINCIPLES
+1. PIPELINE‑ALIGNED EXTENSIONS
+   • All new capabilities must attach to existing pipeline stages.
+   • No new pipeline stages may be added without a scope update.
+   • Extensions must not bypass reasoning, sync, or ingestion rules.
+
+2. LOCAL‑ONLY INTEGRATIONS
+   • All integrations must operate entirely on the user's device.
+   • No remote APIs, cloud services, or network calls.
+   • No remote authentication or identity systems.
+
+3. DETERMINISTIC EXTENSIONS
+   • Extensions must not introduce nondeterminism.
+   • Extensions must not introduce concurrency.
+   • Extensions must not introduce hidden state.
+
+ALLOWED EXTENSIONS
+• New structured financial input formats.
+• New alert types for Schedualizer.
+• New local‑only data sources (files, screenshots, audio).
+• New UI presentation modes.
+• New reasoning templates or prompt shapes.
+• New cache categories (human‑readable only).
+
+FORBIDDEN EXTENSIONS
+• Plugins that execute arbitrary code.
+• Cloud‑based integrations.
+• Remote data sources.
+• Background services or daemons.
+• Extensions that modify configuration at runtime.
+• Extensions that introduce new persistent state outside sync.
+
+INTEGRATION BOUNDARY RULES
+• All integrations must pass through sync for filesystem I/O.
+• All reasoning extensions must follow the existing prompt‑assembly model.
+• All ingestion extensions must follow the existing OCR/audio pipeline.
+• No extension may alter the dependency graph (A‑4).
+• No extension may alter the data‑flow model (A‑5).
+
+EXTENSIBILITY INVARIANTS
+• All extensions must be reversible.
+• All extensions must be user‑visible.
+• All extensions must be documented with a scope block.
+• All extensions must preserve offline operation.
+• All extensions must preserve deterministic behavior.
+
+NON‑GOALS
+• No plugin architecture.
+• No extension marketplace.
+• No remote integration framework.
+• No dynamic loading of modules.
+
+BLOCK COMPLETE WHEN
+  [ ] All extensibility principles accepted
+  [ ] All integration boundaries accepted
+  [ ] No code written
+  [ ] Extensibility model is final and unambiguous

@@ -1,0 +1,10 @@
+{
+  "_note": "First attempt failed with AmbiguousData. Second attempt (STRICT_PROMPT) succeeded.",
+  "account_name": "FIRST NATIONAL CHECKING",
+  "balance": 5234.10,
+  "transactions": [
+    { "description": "ACH DEPOSIT PAYROLL", "amount": 2100.00, "date": "2026-06-06" },
+    { "description": "MORTGAGE PAYMENT", "amount": -1450.00, "date": "2026-06-05" }
+  ],
+  "confidence": "medium"
+}

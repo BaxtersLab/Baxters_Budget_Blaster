@@ -1,0 +1,85 @@
+================================================================================
+BLOCK A-40 — GLOBAL SECURITY, THREAT‑MODEL & ATTACK‑SURFACE REDUCTION MODEL (NO CODE)
+Module A: Scope (budget-blaster)
+================================================================================
+
+BLOCK ID:       A-40
+MODULE:         A — Scope
+CRATE:          budget-blaster (workspace root)
+DEPENDS ON:     A‑1 through A‑39
+BUILD ORDER:    40 of TBD
+
+PURPOSE
+Define the conceptual security model for Budget Blaster. This block does NOT
+define encryption algorithms, key‑management systems, or implementation‑level
+security code. It only establishes the global constraints that ensure the
+system has a minimal attack surface, no remote dependencies, and no pathways
+for unauthorized access or data leakage.
+
+This ensures the system remains inherently safe by design, not by patching.
+
+SECURITY PRINCIPLES
+1. MINIMAL ATTACK SURFACE
+   • No networking.
+   • No remote APIs.
+   • No cloud sync.
+   • No background services.
+
+2. LOCAL‑ONLY EXECUTION
+   • All computation must occur on‑device.
+   • No external calls.
+   • No telemetry.
+   • No remote logging.
+
+3. ZERO TRUST BY DEFAULT
+   • All inputs must be validated.
+   • All files must be user‑selected.
+   • No implicit trust of any data source.
+   • No auto‑loading of prior state.
+
+THREAT‑MODEL ASSUMPTIONS
+• The device may be offline.
+• The user may import malformed data.
+• The filesystem may deny permissions.
+• The environment may be resource‑constrained.
+• No adversary has remote access through the app.
+
+ALLOWED SECURITY BEHAVIOR
+• Deterministic validation.
+• Deterministic rejection of malformed inputs.
+• Deterministic error surfacing.
+• User‑visible security boundaries.
+
+FORBIDDEN SECURITY BEHAVIOR
+• Remote communication of any kind.
+• Hidden background tasks.
+• Silent data transmission.
+• Silent data retention.
+• Auto‑trusting external files.
+
+ATTACK‑SURFACE INVARIANTS
+• No network stack.
+• No plugin system.
+• No dynamic code execution.
+• No script injection pathways.
+• No reflection‑based behavior.
+
+DATA‑PROTECTION INVARIANTS
+• All data must remain local.
+• All data must be user‑visible.
+• All data must be deletable.
+• No hidden caches.
+• No persistent logs.
+
+NON‑GOALS
+• No encryption specification.
+• No authentication system.
+• No multi‑user model.
+• No remote threat mitigation.
+
+BLOCK COMPLETE WHEN
+  [ ] All security principles accepted
+  [ ] All threat‑model rules accepted
+  [ ] All attack‑surface invariants accepted
+  [ ] No code written
+  [ ] Security model is final and unambiguous

@@ -1,0 +1,73 @@
+================================================================================
+BLOCK A-15 — GLOBAL CONCURRENCY & EXECUTION MODEL (NO CODE)
+Module A: Scope (budget-blaster)
+================================================================================
+
+BLOCK ID:       A-15
+MODULE:         A — Scope
+CRATE:          budget-blaster (workspace root)
+DEPENDS ON:     A‑1 through A‑14
+BUILD ORDER:    15 of TBD
+
+PURPOSE
+Define the complete conceptual concurrency and execution model for Budget
+Blaster. This block does NOT define threads, async runtimes, executors, or
+implementation details. It only establishes what forms of concurrency are
+allowed, forbidden, and how execution must behave across all crates.
+
+This ensures deterministic, reproducible, offline‑safe behavior.
+
+EXECUTION PRINCIPLES
+1. SINGLE‑TRACK EXECUTION
+   • All pipeline stages execute in a single deterministic sequence.
+   • No parallel inference.
+   • No concurrent ingestion and reasoning.
+   • No background workers.
+
+2. ASYNC ALLOWED ONLY FOR I/O
+   • sync crate may use async for filesystem operations.
+   • No async in reasoning, vision, audio, or ui crates.
+   • No async tasks that outlive a single operation.
+
+3. NO SHARED MUTABLE STATE
+   • No global state.
+   • No static mutables.
+   • No cross‑crate shared memory.
+   • No thread‑safe wrappers used to bypass this rule.
+
+4. NO MULTITHREADING FOR PIPELINE WORK
+   • No thread pools.
+   • No rayon.
+   • No parallel iterators.
+   • No background threads for caching or logging.
+
+ALLOWED CONCURRENCY
+• sync crate may perform async filesystem I/O.
+• ui crate may perform async UI event handling.
+• All async must be strictly bounded and non‑parallel.
+
+FORBIDDEN CONCURRENCY
+• Parallel OCR requests.
+• Parallel reasoning requests.
+• Parallel audio transcription.
+• Any form of speculative execution.
+• Any form of concurrency that changes pipeline ordering.
+
+EXECUTION INVARIANTS
+• All operations must be reproducible.
+• Execution order must never vary.
+• No race conditions.
+• No nondeterministic scheduling.
+• No hidden tasks or background loops.
+
+NON‑GOALS
+• No executor selection.
+• No runtime specification.
+• No thread count specification.
+• No async/await style rules beyond crate boundaries.
+
+BLOCK COMPLETE WHEN
+  [ ] All concurrency rules accepted
+  [ ] All invariants accepted
+  [ ] No code written
+  [ ] Execution model is final and unambiguous

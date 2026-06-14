@@ -1,0 +1,82 @@
+================================================================================
+BLOCK A-30 — GLOBAL DOCUMENTATION, SPEC EVOLUTION & CANONICALITY MODEL (NO CODE)
+Module A: Scope (budget-blaster)
+================================================================================
+
+BLOCK ID:       A-30
+MODULE:         A — Scope
+CRATE:          budget-blaster (workspace root)
+DEPENDS ON:     A‑1 through A‑29
+BUILD ORDER:    30 of TBD
+
+PURPOSE
+Define the conceptual rules for documentation, specification evolution, and
+canonicality for Budget Blaster. This block does NOT define documentation
+formats, file structures, or writing style guides. It only establishes how the
+spec must evolve, how canonical truth is maintained, and how changes propagate
+safely and deterministically.
+
+This ensures the system's architecture remains stable, traceable, and
+internally consistent as it grows.
+
+CANONICALITY PRINCIPLES
+1. SINGLE SOURCE OF TRUTH
+   • The Scope (Module A) is the canonical definition of system behavior.
+   • No crate may redefine or reinterpret Scope rules.
+   • No documentation outside Module A may override Module A.
+
+2. IMMUTABILITY OF APPROVED BLOCKS
+   • Once a block is approved, it may not be edited.
+   • Changes require a new block appended to the sequence.
+   • No retroactive edits, merges, or rewrites.
+
+3. LINEAR SPEC EVOLUTION
+   • All changes must be additive.
+   • All changes must be forward‑only.
+   • No branching specifications.
+   • No parallel spec tracks.
+
+DOCUMENTATION RULES
+• All documentation must be human‑readable.
+• All documentation must be local‑only.
+• All documentation must be deterministic.
+• All documentation must be reversible.
+• All documentation must be user‑visible.
+
+ALLOWED DOCUMENTATION
+• New blocks extending the spec.
+• Clarification blocks.
+• Deprecation blocks (forward‑only).
+• Append‑only change logs.
+
+FORBIDDEN DOCUMENTATION
+• Hidden documentation.
+• Auto‑generated documentation that varies across runs.
+• Documentation that introduces nondeterminism.
+• Documentation that contradicts Module A.
+
+SPEC EVOLUTION RULES
+• Any change to system behavior requires a new Scope block.
+• Any new crate requires a Scope block defining its boundaries.
+• Any new pipeline stage requires a Scope block redefining the pipeline.
+• Any new integration requires a Scope block defining its constraints.
+
+SPEC INVARIANTS
+• The spec must always be complete.
+• The spec must always be deterministic.
+• The spec must always be offline‑safe.
+• The spec must always be append‑only.
+• The spec must always be human‑readable.
+
+NON‑GOALS
+• No style guide.
+• No documentation tooling.
+• No versioning scheme.
+• No release notes.
+
+BLOCK COMPLETE WHEN
+  [ ] All canonicality principles accepted
+  [ ] All documentation rules accepted
+  [ ] All spec‑evolution rules accepted
+  [ ] No code written
+  [ ] Documentation & canonicality model is final and unambiguous

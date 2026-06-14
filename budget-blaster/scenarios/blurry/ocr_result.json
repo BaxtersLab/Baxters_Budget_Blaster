@@ -1,0 +1,6 @@
+{
+  "_note": "Both OCR attempts failed. No AccountBalance produced.",
+  "_attempt_1_error": "AmbiguousData: expected number for 'balance', got null",
+  "_attempt_2_error": "AmbiguousData: model returned malformed data after retry",
+  "_pipeline_result": "Error — pipeline aborted at ocr step"
+}

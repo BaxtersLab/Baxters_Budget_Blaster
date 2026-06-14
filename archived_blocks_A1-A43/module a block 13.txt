@@ -1,0 +1,88 @@
+================================================================================
+BLOCK A-13 — GLOBAL LOGGING & OBSERVABILITY MODEL (NO CODE)
+Module A: Scope (budget-blaster)
+================================================================================
+
+BLOCK ID:       A-13
+MODULE:         A — Scope
+CRATE:          budget-blaster (workspace root)
+DEPENDS ON:     A‑1 through A‑12
+BUILD ORDER:    13 of TBD
+
+PURPOSE
+Define the complete conceptual logging and observability model for Budget
+Blaster. This block does NOT define log formats, macros, backends, or code.
+It only establishes what may be logged, where logging is allowed, and the
+global invariants that guarantee privacy, determinism, and local‑only behavior.
+
+This ensures all future modules follow the same observability rules.
+
+LOGGING DOMAINS
+1. SYSTEM LOGGING
+   • Startup/shutdown events
+   • Configuration load success/failure
+   • Filesystem access attempts
+   • Sync operations (success/failure only)
+
+2. PIPELINE LOGGING
+   • OCR/transcription request initiation
+   • Reasoning request initiation
+   • Pipeline stage transitions
+   • Error propagation events
+
+3. VALIDATION LOGGING
+   • Input validation failures
+   • Output shape mismatches
+   • Cache integrity failures
+
+ALLOWED LOG CONTENT
+• High‑level operational events
+• Non‑sensitive metadata
+• Error categories (not raw data)
+• Deterministic pipeline markers
+• Timing information (non‑precise)
+
+FORBIDDEN LOG CONTENT
+• Screenshots or image data
+• Audio data or transcripts
+• OCR text
+• Financial data
+• User configuration values
+• Prompt contents
+• Model responses
+• Any personally identifiable information
+
+LOGGING LOCATION RULES
+• Only sync crate may write logs to disk
+• All other crates may emit in‑memory log events only
+• No remote logging
+• No cloud analytics
+• No external telemetry
+
+LOG RETENTION RULES
+• Logs must be local‑only
+• Logs must be human‑readable
+• Logs must be user‑visible
+• No hidden directories
+• No automatic upload or sync
+• No retention longer than user‑defined policy
+
+OBSERVABILITY INVARIANTS
+• Logging must never affect pipeline behavior
+• Logging must never block execution
+• Logging must be deterministic
+• Logging must not leak sensitive data
+• Logging must not create persistent state outside sync
+
+NON‑GOALS
+• No log formatting specification
+• No log rotation strategy
+• No metrics system
+• No tracing framework
+• No distributed observability
+
+BLOCK COMPLETE WHEN
+  [ ] All logging domains accepted
+  [ ] All allowed/forbidden content accepted
+  [ ] No code written
+  [ ] Logging model is final and unambiguous

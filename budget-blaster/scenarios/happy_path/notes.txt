@@ -1,0 +1,19 @@
+Scenario: happy_path
+---
+Description:
+  Clean, well-lit screenshot of a checking account with a clear balance
+  and 3 recent transactions. Account name is readable. Balance is unambiguous.
+
+Input:
+  checking_clean_001.png  (simulated — not included, no real bank data)
+
+Expected behavior:
+  - OCR returns high-confidence AccountBalance
+  - account_name: "Checking"
+  - balance: 1842.37
+  - transactions: 3 items (grocery, gas, subscription)
+  - reconcile detects prior balance differs → BalanceChange
+  - sync sent to Schedualizer → status: sent
+  - sync.log appended with delta and alert type
+
+Expected outcome classification: correct

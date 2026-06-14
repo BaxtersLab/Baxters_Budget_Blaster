@@ -1,0 +1,9 @@
+{
+  "_note": "Partial screenshot — account name truncated, only 1 transaction visible.",
+  "account_name": "Checki",
+  "balance": 1842.37,
+  "transactions": [
+    { "description": "KROGER #1042", "amount": -67.14, "date": "2026-06-07" }
+  ],
+  "confidence": "low"
+}

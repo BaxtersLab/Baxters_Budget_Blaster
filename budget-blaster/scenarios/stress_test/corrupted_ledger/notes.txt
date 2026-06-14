@@ -1,0 +1,27 @@
+Stress: Corrupted data/ledger.json
+---
+Setup:
+  data/ledger.json exists but contains malformed JSON (e.g. truncated mid-write)
+
+Expected behavior (--screenshot mode):
+  load_ledger() returns Err(BudgetError::ParseError(...))
+  main.rs warning: "Warning: could not load ledger: parse_error: ..."
+  Pipeline continues with an EMPTY ledger (LocalLedger { entries: vec![] })
+  First run behaves as if no prior history exists
+  Reconcile result: delta = balance (no prior), alert = no_change or new_transactions
+  New ledger is written atomically via tmp file + rename (safe overwrite)
+  Previous corrupt file is replaced with clean data
+
+Key guardrail:
+  save_ledger() uses .tmp → rename pattern:
+    1. Write to ledger.tmp
+    2. std::fs::rename(ledger.tmp, ledger.json)
+  This ensures a partial write never corrupts the final file.
+  If Budget Blaster crashes mid-write, ledger.json retains the last good state.
+
+Identified risk:
+  Concurrent writes (two Budget Blaster instances) could race on the .tmp file.
+  Mitigation: only run one instance at a time. No file lock is held.
+  This is acceptable for a single-user desktop tool.
+
+Classification: correct (safe fallback from corrupt state)

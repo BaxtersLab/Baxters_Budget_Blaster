@@ -1,0 +1,80 @@
+================================================================================
+BLOCK A-24 — GLOBAL OBSERVABILITY, LOGGING & TRACEABILITY MODEL (NO CODE)
+Module A: Scope (budget-blaster)
+================================================================================
+
+BLOCK ID:       A-24
+MODULE:         A — Scope
+CRATE:          budget-blaster (workspace root)
+DEPENDS ON:     A‑1 through A‑23
+BUILD ORDER:    24 of TBD
+
+PURPOSE
+Define the conceptual observability, logging, and traceability rules for Budget
+Blaster. This block does NOT define log formats, log files, tracing libraries,
+or instrumentation code. It only establishes what may be observed, what may be
+logged, and how traceability must behave across the entire system.
+
+This ensures the system remains transparent, debuggable, and safe without
+violating privacy, determinism, or local‑only constraints.
+
+OBSERVABILITY PRINCIPLES
+1. USER‑VISIBLE OBSERVABILITY
+   • All observable states must be user‑visible.
+   • No hidden logs.
+   • No hidden metrics.
+   • No background telemetry.
+
+2. MINIMAL NECESSARY LOGGING
+   • Only structural events may be logged.
+   • No raw OCR text.
+   • No raw transcripts.
+   • No model responses.
+   • No sensitive financial data.
+
+3. DETERMINISTIC TRACEABILITY
+   • All logs must be deterministic.
+   • No timestamps that introduce nondeterminism.
+   • No nondeterministic ordering.
+   • No probabilistic sampling.
+
+ALLOWED LOG CONTENT
+• Pipeline stage transitions.
+• Validation failures.
+• Schema mismatches.
+• Filesystem operation results (sanitized).
+• Cache read/write events (structural only).
+• UI state transitions (structural only).
+
+FORBIDDEN LOG CONTENT
+• User financial data.
+• Raw ingestion data.
+• Reasoning prompts or outputs.
+• Any sensitive or identifying information.
+• Any nondeterministic metadata (timestamps, random IDs).
+
+TRACEABILITY RULES
+• Every pipeline operation must be traceable through structural events.
+• No crate may emit logs outside its domain.
+• No cross‑crate log coupling.
+• No remote log aggregation.
+• No background log shipping.
+
+OBSERVABILITY INVARIANTS
+• Observability must never compromise privacy.
+• Observability must never compromise determinism.
+• Observability must never require network access.
+• Observability must never introduce concurrency.
+• Observability must never mutate user data.
+
+NON‑GOALS
+• No log format specification.
+• No log storage strategy.
+• No log rotation policy.
+• No external monitoring integration.
+
+BLOCK COMPLETE WHEN
+  [ ] All observability principles accepted
+  [ ] All traceability rules accepted
+  [ ] No code written
+  [ ] Observability model is final and unambiguous

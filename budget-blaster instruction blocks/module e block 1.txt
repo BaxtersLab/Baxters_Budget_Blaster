@@ -1,0 +1,115 @@
+================================================================================
+BLOCK E-1 — AUDIO INGESTION & TRANSCRIPTION REQUEST BUILDER
+Module E: Audio Crate (audio)
+================================================================================
+
+BLOCK ID:       E-1
+MODULE:         E — Audio Crate
+CRATE:          audio
+DEPENDS ON:     C-1, C-2
+BUILD ORDER:    8 of 15
+
+--------------------------------------------------------------------------------
+PURPOSE
+--------------------------------------------------------------------------------
+Implements audio file ingestion and the transcription request builder for the
+audio crate. After this block, the audio crate can load a WAV, MP3, or M4A
+file from disk and produce a request payload for a local Whisper transcription
+endpoint. This block is intentionally minimal — the audio pipeline is secondary
+to the vision pipeline. No HTTP calls are made here.
+
+--------------------------------------------------------------------------------
+EXTERNAL DEPENDENCIES & INTEGRATION POINTS
+--------------------------------------------------------------------------------
+- Reads audio files from the local filesystem (WAV, MP3, M4A only).
+- Produces request payloads for a local Whisper transcription server.
+- No network calls in this block.
+- Note: The audio transcription endpoint is not part of the canonical three
+  endpoints defined in A-2. It may be served by GGUF-Chatbox on a separate
+  port or routed to port 8080 depending on user config. The exact URL is
+  stored in AppConfig (to be added to PathConfig or EndpointConfig in a
+  future scope block if audio is formally activated).
+
+--------------------------------------------------------------------------------
+FILES TO CREATE / MODIFY
+--------------------------------------------------------------------------------
+
+FILE: crates/audio/src/lib.rs
+  Add: pub mod ingest; pub mod request;
+
+FILE: crates/audio/src/ingest.rs
+Role: Loads an audio file from disk and returns raw bytes.
+
+  Struct: AudioInput
+    Fields:
+      path: std::path::PathBuf  — path to the audio file
+    Must implement: Debug, Clone
+
+  Function: load_audio_bytes(input: &AudioInput) -> Result<Vec<u8>, BudgetError>
+    Reads the file at input.path into a byte vector.
+    Returns BudgetError::UnsupportedFormat if the extension is not
+    .wav, .mp3, or .m4a.
+    Returns BudgetError::IoError if the file cannot be read.
+
+FILE: crates/audio/src/request.rs
+Role: Builds the request payload for a local Whisper transcription endpoint.
+
+  Struct: TranscriptionRequest
+    Fields:
+      audio_bytes:  Vec<u8>  — raw audio file bytes
+      model:        String   — model name string
+      prompt:       Option<String>  — optional transcription hint
+    Must implement: Debug, Clone
+
+  Function: build_transcription_request(
+      audio_bytes: Vec<u8>,
+      model_name: &str,
+      prompt: Option<&str>
+  ) -> TranscriptionRequest
+    Assembles a TranscriptionRequest from the provided bytes, model name,
+    and optional prompt. No serialization occurs here — the sync or ui
+    crate handles sending.
+
+  Struct: TranscriptionResponse
+    Fields:
+      transcript: String    — full transcription text returned by the model
+    Must implement: Debug, Clone, serde::Deserialize
+
+  Struct: TranscriptionError
+    Fields:
+      error: String
+    Must implement: Debug, Clone, serde::Deserialize
+
+--------------------------------------------------------------------------------
+INTERFACES EXPOSED
+--------------------------------------------------------------------------------
+- AudioInput, load_audio_bytes() — consumed by future HTTP client block
+- TranscriptionRequest, build_transcription_request() — consumed by sync/ui
+- TranscriptionResponse, TranscriptionError — consumed by response parser
+
+--------------------------------------------------------------------------------
+DESIGN DECISIONS
+--------------------------------------------------------------------------------
+- Audio support is intentionally minimal in this block. Reason: the canonical
+  project summary defines vision as the primary pipeline. Audio is present
+  for completeness but is not activated until a future scope block extends it.
+- TranscriptionRequest holds raw bytes rather than a base64 string.
+  Reason: the final encoding format depends on the server's API contract,
+  which may differ from the vision endpoint. Encoding is deferred.
+
+--------------------------------------------------------------------------------
+UNIT TESTS — WHAT TO VERIFY
+--------------------------------------------------------------------------------
+- load_audio_bytes() returns BudgetError::UnsupportedFormat for a .txt file.
+- load_audio_bytes() returns BudgetError::IoError for a missing file.
+- build_transcription_request() with None prompt sets prompt field to None.
+- build_transcription_request() with a custom prompt stores it correctly.
+
+--------------------------------------------------------------------------------
+BLOCK COMPLETE WHEN
+--------------------------------------------------------------------------------
+[ ] crates/audio/src/ingest.rs exists with AudioInput and load_audio_bytes.
+[ ] crates/audio/src/request.rs exists with all structs and build function.
+[ ] crates/audio/src/lib.rs exports both modules.
+[ ] cargo check -p audio passes with zero errors.
+[ ] cargo test -p audio passes all tests.

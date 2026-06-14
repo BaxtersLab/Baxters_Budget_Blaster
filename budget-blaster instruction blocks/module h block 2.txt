@@ -1,0 +1,143 @@
+================================================================================
+BLOCK H-2 — PIPELINE ORCHESTRATION & END-TO-END WIRING
+Module H: UI Crate (ui)
+================================================================================
+
+BLOCK ID:       H-2
+MODULE:         H — UI Crate
+CRATE:          ui
+DEPENDS ON:     H-1
+BUILD ORDER:    15 of 15
+
+--------------------------------------------------------------------------------
+PURPOSE
+--------------------------------------------------------------------------------
+Implements the full pipeline orchestration function that wires all crates
+together into a single end-to-end run. After this block, calling run_pipeline()
+with a screenshot path and config executes the complete 5-step pipeline:
+ingest → OCR → parse → reconcile → emit. This is the final block in the
+build order. After H-2 is complete, the application is fully functional.
+
+--------------------------------------------------------------------------------
+FILES TO CREATE / MODIFY
+--------------------------------------------------------------------------------
+
+FILE: crates/ui/src/pipeline.rs
+Role: Orchestrates the full 5-step pipeline.
+
+  Function: run_pipeline(
+      screenshot_path: &std::path::Path,
+      config: &AppConfig,
+      ledger: &mut LocalLedger
+  ) -> Result<ReconcileResult, BudgetError>
+
+    Step 1 — Ingest
+      Build ImageInput { path: screenshot_path.to_path_buf(), crop_rect: None }.
+
+    Step 2 — OCR
+      Call vision::run_ocr(&image_input, config).
+      On error: return BudgetError.
+      On BudgetError::AmbiguousData: surface to caller (do not silently recover).
+
+    Step 3 — Parse / Validate
+      Confirm AccountBalance has a non-empty account_name and a finite balance.
+      Return BudgetError::ParseError if validation fails.
+
+    Step 4 — Reconcile
+      Call sync::load_ledger(config) to get the current ledger.
+        (Or receive it as a parameter — use the passed-in ledger reference.)
+      Call reasoning::find_entry(ledger, &balance.account_name) to get prior entry.
+      Build ReconcileInput { current: balance, ledger_entry }.
+      Call reasoning::reconcile(input) -> ReconcileResult.
+
+    Step 5 — Emit
+      Call sync::update_ledger_entry(ledger, &result, &date_string).
+        date_string = current date as a human-readable string (from a helper below).
+      Call sync::save_ledger(ledger, config).
+      If result.alert_type != AlertType::NoChange:
+        Call sync::send_to_schedualizer(&result, config).
+        If config.endpoints.remote_dexter_url is not empty:
+          Call sync::trigger_remote_dexter("run_manual_check", config).
+      Write a cache entry:
+        Call sync::write_cache_entry(config, &result.account_name, &summary_text).
+        summary_text is a human-readable one-paragraph summary of the result.
+
+      Return Ok(result).
+
+  Function: format_result_summary(result: &ReconcileResult) -> String
+    Produces a human-readable text summary of a ReconcileResult.
+    Example output:
+      "Account: Checking | Balance: $1,234.56 | Delta: +$50.00 | Alert: BalanceChange
+       Transactions: 3 items"
+    Used for cache entries and CLI output.
+
+  Function: current_date_string() -> String
+    Returns the current date as a simple string in YYYY-MM-DD format.
+    Uses std::time::SystemTime for wall-clock date only (not for logic).
+    Used only for ledger's last_updated field — not for any pipeline logic.
+
+FILE: crates/ui/src/main.rs (modify from H-1)
+  In the --screenshot branch (one-shot mode):
+    Call run_pipeline(screenshot_path, &config, &mut ledger).
+    Print the result summary to stdout.
+    Exit 0 on success, 1 on error.
+
+FILE: crates/ui/src/lib.rs
+  Add: pub mod pipeline;
+
+--------------------------------------------------------------------------------
+DATA FLOW (COMPLETE)
+--------------------------------------------------------------------------------
+User selects screenshot
+  -> ImageInput
+  -> vision::run_ocr() -> AccountBalance
+  -> reasoning::reconcile() -> ReconcileResult
+  -> sync::update_ledger_entry() + sync::save_ledger()
+  -> sync::send_to_schedualizer() (if change detected)
+  -> sync::trigger_remote_dexter() (if configured)
+  -> sync::write_cache_entry()
+  -> print summary to stdout
+
+--------------------------------------------------------------------------------
+INTERFACES EXPOSED
+--------------------------------------------------------------------------------
+- run_pipeline() — called from main() in one-shot mode, and available for
+  the server handler to call when it receives a POST /reconcile request.
+
+--------------------------------------------------------------------------------
+DESIGN DECISIONS
+--------------------------------------------------------------------------------
+- current_date_string() uses SystemTime only for the ledger's last_updated
+  label. This is a display convenience, not pipeline logic — it does not
+  affect reconciliation behavior. Per A-42, time must never influence logic.
+- Pipeline returns the full ReconcileResult to the caller. Reason: the server
+  (G-3) needs to serialize and return it; the CLI prints it. Both code paths
+  use the same run_pipeline() function.
+
+--------------------------------------------------------------------------------
+UNIT TESTS — WHAT TO VERIFY
+--------------------------------------------------------------------------------
+- run_pipeline() with a mocked vision::run_ocr() returning a valid
+  AccountBalance produces a ReconcileResult with the correct delta.
+- run_pipeline() on second run (ledger already populated) computes delta
+  correctly relative to the prior ledger entry.
+- run_pipeline() returns BudgetError when vision::run_ocr() fails.
+- run_pipeline() with alert_type = NoChange does NOT call send_to_schedualizer.
+- run_pipeline() with alert_type = BalanceChange calls send_to_schedualizer.
+- format_result_summary() returns a non-empty string for any valid ReconcileResult.
+
+End-to-end integration test (using mocked HTTP endpoints):
+- Full pipeline from screenshot bytes through to Schedualizer mock server
+  completes without errors and updates the local ledger correctly.
+
+--------------------------------------------------------------------------------
+BLOCK COMPLETE WHEN
+--------------------------------------------------------------------------------
+[ ] crates/ui/src/pipeline.rs exists with run_pipeline, format_result_summary,
+    current_date_string.
+[ ] crates/ui/src/main.rs calls run_pipeline in one-shot mode (--screenshot flag).
+[ ] cargo check passes for the entire workspace with zero errors.
+[ ] cargo test passes for the entire workspace with all tests green.
+[ ] cargo build --release produces the budget-blaster binary.
+[ ] Running budget-blaster --screenshot <test_image.png> completes without
+    crashing (manual smoke test with a real or synthetic screenshot).

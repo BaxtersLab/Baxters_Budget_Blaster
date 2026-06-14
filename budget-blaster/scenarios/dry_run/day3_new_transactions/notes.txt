@@ -1,0 +1,8 @@
+Day 3 — New Transactions
+Ledger: Checking @ $2064.50 (from day 2)
+Screenshot: checking_day3.png
+Balance: 2064.50 (unchanged — pending transactions appeared on statement)
+Transactions: 5 (prior 3 + 2 new appearing)
+
+Expected: delta = 0.0, transactions differ → alert_type = new_transactions
+Sync: sent (NewTransactions triggers sync)

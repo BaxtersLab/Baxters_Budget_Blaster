@@ -1,0 +1,77 @@
+================================================================================
+BLOCK A-41 — GLOBAL OFFLINE‑FIRST, NETWORK‑ISOLATION & CONNECTIVITY‑INVARIANCE MODEL (NO CODE)
+Module A: Scope (budget-blaster)
+================================================================================
+
+BLOCK ID:       A-41
+MODULE:         A — Scope
+CRATE:          budget-blaster (workspace root)
+DEPENDS ON:     A‑1 through A‑40
+BUILD ORDER:    41 of TBD
+
+PURPOSE
+Define the conceptual rules ensuring Budget Blaster operates fully offline,
+never depends on connectivity, and never alters behavior based on network
+availability. This block does NOT define network stacks, sync protocols, or
+offline‑storage formats. It only establishes the global constraints that ensure
+the system is completely self‑contained and network‑isolated.
+
+This ensures the system cannot leak data, cannot be influenced by remote
+systems, and cannot degrade when offline.
+
+OFFLINE‑FIRST PRINCIPLES
+1. COMPLETE OFFLINE FUNCTIONALITY
+   • All features must work without internet.
+   • No degraded modes when offline.
+   • No remote lookups.
+   • No cloud‑based dependencies.
+
+2. CONNECTIVITY‑INVARIANT BEHAVIOR
+   • Behavior must not change when online.
+   • Behavior must not change when offline.
+   • No conditional logic based on connectivity.
+   • No network‑status polling.
+
+3. NETWORK‑ISOLATION
+   • No outbound connections.
+   • No inbound connections.
+   • No telemetry.
+   • No remote error reporting.
+
+ALLOWED CONNECTIVITY BEHAVIOR
+• None.
+  (The system must behave identically regardless of network state.)
+
+FORBIDDEN CONNECTIVITY BEHAVIOR
+• Remote API calls.
+• Remote sync.
+• Remote storage.
+• Remote authentication.
+• Network‑based feature gating.
+• Network‑based configuration.
+
+OFFLINE INVARIANTS
+• All computation must occur locally.
+• All data must remain local.
+• All validation must be local‑only.
+• All insights must be generated locally.
+• All errors must be surfaced locally.
+
+CONNECTIVITY INVARIANTS
+• No network stack may be initialized.
+• No network permissions may be required.
+• No network libraries may be invoked.
+• No network‑dependent code paths may exist.
+
+NON‑GOALS
+• No offline‑sync strategy.
+• No network‑fallback design.
+• No cloud‑integration model.
+• No remote‑state reconciliation.
+
+BLOCK COMPLETE WHEN
+  [ ] All offline‑first principles accepted
+  [ ] All connectivity‑invariance rules accepted
+  [ ] All network‑isolation invariants accepted
+  [ ] No code written
+  [ ] Offline‑first model is final and unambiguous

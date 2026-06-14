@@ -1,0 +1,78 @@
+================================================================================
+BLOCK A-17 — GLOBAL ACCESSIBILITY & INTERNATIONALIZATION MODEL (NO CODE)
+Module A: Scope (budget-blaster)
+================================================================================
+
+BLOCK ID:       A-17
+MODULE:         A — Scope
+CRATE:          budget-blaster (workspace root)
+DEPENDS ON:     A‑1 through A‑16
+BUILD ORDER:    17 of TBD
+
+PURPOSE
+Define the accessibility and internationalization constraints for Budget
+Blaster. This block does NOT define UI layouts, translations, fonts, or code.
+It only establishes the conceptual rules that ensure the system is usable by
+a wide range of users and remains deterministic across locales.
+
+This ensures the system is inclusive, predictable, and globally consistent.
+
+ACCESSIBILITY PRINCIPLES
+1. TEXT LEGIBILITY
+   • All text must be readable without zooming.
+   • No ultra‑light fonts.
+   • No color‑only indicators.
+   • Sufficient contrast must be maintained.
+
+2. INPUT ACCESSIBILITY
+   • All interactions must be keyboard‑friendly.
+   • No time‑based interactions.
+   • No drag‑only interactions.
+   • All controls must have clear focus states.
+
+3. COGNITIVE ACCESSIBILITY
+   • No jargon.
+   • No ambiguous states.
+   • No multi‑step hidden workflows.
+   • All results must be explained in plain language.
+
+INTERNATIONALIZATION PRINCIPLES
+1. LOCALE‑AGNOSTIC LOGIC
+   • All financial calculations must be locale‑independent.
+   • All reasoning prompts must be locale‑independent.
+   • All internal data formats must be locale‑independent.
+
+2. PRESENTATION‑ONLY LOCALIZATION
+   • Date formatting may be localized.
+   • Currency formatting may be localized.
+   • UI text may be localized.
+   • No localization may affect pipeline behavior.
+
+3. NO EXTERNAL TRANSLATION SERVICES
+   • All translations must be local.
+   • No cloud translation APIs.
+   • No remote language detection.
+
+I18N/L10N INVARIANTS
+• Localization must never change meaning.
+• Localization must never change pipeline logic.
+• All locale‑specific formatting must be reversible.
+• All internal data must remain in canonical formats.
+
+FORBIDDEN PRACTICES
+• Locale‑dependent parsing of financial data.
+• Locale‑dependent reasoning prompts.
+• Locale‑dependent cache keys.
+• Auto‑detecting locale from external services.
+
+NON‑GOALS
+• No translation list.
+• No font guidelines.
+• No layout rules.
+• No RTL/LTR specification.
+
+BLOCK COMPLETE WHEN
+  [ ] All accessibility principles accepted
+  [ ] All internationalization principles accepted
+  [ ] No code written
+  [ ] Accessibility & I18N model is final and unambiguous

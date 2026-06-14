@@ -1,0 +1,82 @@
+================================================================================
+BLOCK A-35 — GLOBAL DATA‑LIFECYCLE, RETENTION & DELETION MODEL (NO CODE)
+Module A: Scope (budget-blaster)
+================================================================================
+
+BLOCK ID:       A-35
+MODULE:         A — Scope
+CRATE:          budget-blaster (workspace root)
+DEPENDS ON:     A‑1 through A‑34
+BUILD ORDER:    35 of TBD
+
+PURPOSE
+Define the conceptual rules for how data is created, stored, retained, and
+deleted within Budget Blaster. This block does NOT define file formats, folder
+structures, encryption methods, or UI controls. It only establishes the global
+constraints that ensure all data lifecycle behavior is deterministic, local‑only,
+user‑controlled, and privacy‑preserving.
+
+This ensures the system never accumulates data silently, never retains data
+longer than intended, and never performs hidden transformations.
+
+DATA‑LIFECYCLE PRINCIPLES
+1. USER‑INITIATED CREATION
+   • All data must originate from explicit user action.
+   • No background ingestion.
+   • No auto‑generated financial artifacts.
+   • No silent intermediate data creation.
+
+2. MINIMAL RETENTION
+   • Only essential, user‑visible data may be retained.
+   • No hidden caches.
+   • No long‑term logs.
+   • No persistent intermediate artifacts.
+
+3. EXPLICIT DELETION
+   • All user‑generated data must be deletable.
+   • Deletion must be deterministic and complete.
+   • No orphaned files.
+   • No residual metadata.
+
+RETENTION RULES
+• Retain only user‑approved outputs.
+• Retain only human‑readable artifacts.
+• Retain nothing that is not directly visible to the user.
+• Retain nothing indefinitely without explicit user consent.
+
+ALLOWED DATA
+• User‑provided inputs.
+• User‑approved summaries.
+• User‑approved financial insights.
+• Minimal structural metadata required for sync.
+
+FORBIDDEN DATA
+• Raw OCR/transcription.
+• Hidden intermediate reasoning artifacts.
+• Background logs.
+• Any data not explicitly surfaced to the user.
+
+DELETION RULES
+• Deletion must remove all associated artifacts.
+• Deletion must not require network access.
+• Deletion must not require elevated permissions.
+• Deletion must not leave partial state.
+
+DATA‑LIFECYCLE INVARIANTS
+• Data must never be retained without user knowledge.
+• Data must never be transformed silently.
+• Data must never be duplicated without user action.
+• Data must never be synced automatically.
+• Data must always remain local‑only.
+
+NON‑GOALS
+• No encryption specification.
+• No file‑format specification.
+• No backup strategy.
+• No archival policy.
+
+BLOCK COMPLETE WHEN
+  [ ] All lifecycle principles accepted
+  [ ] All retention & deletion rules accepted
+  [ ] No code written
+  [ ] Data‑lifecycle model is final and unambiguous

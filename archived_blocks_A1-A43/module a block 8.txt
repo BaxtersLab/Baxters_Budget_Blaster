@@ -1,0 +1,104 @@
+================================================================================
+BLOCK A-8 — GLOBAL DATA CLASSIFICATION MODEL (NO CODE)
+Module A: Scope (budget-blaster)
+================================================================================
+
+BLOCK ID:       A-8
+MODULE:         A — Scope
+CRATE:          budget-blaster (workspace root)
+DEPENDS ON:     A-1, A-2, A-3, A-4, A-5, A-6, A-7
+BUILD ORDER:    8 of TBD
+
+PURPOSE
+Define the complete classification model for all data handled by Budget Blaster.
+This block does NOT define structs, schemas, or formats. It only defines the
+categories of data, their boundaries, and their allowed transformations.
+
+This ensures all future modules treat data consistently and prevents category
+drift across crates.
+
+TOP‑LEVEL DATA CLASSES
+1. RAW INGESTED DATA
+   • Screenshots (PNG/JPG)
+   • Audio memos (WAV/MP3/M4A)
+   • Schedualizer bill/reminder exports
+   • User-provided text queries
+
+2. NORMALIZED TEXT DATA
+   • OCR text extracted from screenshots
+   • Whisper transcripts extracted from audio
+   • Cleaned, whitespace-normalized text
+   • No financial interpretation applied
+
+3. STRUCTURED FINANCIAL INPUTS
+   • Bill schedules
+   • Due dates
+   • Amounts
+   • Categories
+   • Recurrence rules
+   • User-defined budget categories
+
+4. REASONING INPUTS
+   • Normalized text
+   • Structured financial inputs
+   • Prompt fragments
+   • Model instruction templates
+
+5. REASONING OUTPUTS
+   • Parsed financial insights
+   • Safe-to-spend calculations
+   • Category overage detection
+   • Bill-impact forecasts
+   • Reconciliation summaries
+
+6. SYNCHRONIZATION OUTPUTS
+   • Alerts to Schedualizer
+   • Notifications to RemoteDexter
+   • Local cache entries
+
+ALLOWED TRANSFORMATIONS
+RAW INGESTED DATA →
+    NORMALIZED TEXT DATA
+        (vision/audio crates only)
+
+NORMALIZED TEXT DATA →
+    REASONING INPUTS
+        (reasoning crate only)
+
+STRUCTURED FINANCIAL INPUTS →
+    REASONING INPUTS
+        (reasoning crate only)
+
+REASONING INPUTS →
+    REASONING OUTPUTS
+        (reasoning crate only)
+
+REASONING OUTPUTS →
+    SYNCHRONIZATION OUTPUTS
+        (sync crate only)
+
+FORBIDDEN TRANSFORMATIONS
+• ui crate may not transform data classes.
+• sync crate may not reinterpret financial meaning.
+• vision/audio crates may not generate financial insights.
+• reasoning crate may not ingest raw screenshots or audio.
+• No crate may bypass the reasoning crate for financial logic.
+
+DATA INVARIANTS
+• All transformations must be deterministic.
+• No lossy transformations except OCR/transcription.
+• No crate may mutate upstream data classes.
+• All data must remain local-only.
+• No external storage or cloud services.
+
+NON-GOALS
+• No schema definitions.
+• No serialization formats.
+• No caching rules.
+• No validation rules.
+
+BLOCK COMPLETE WHEN
+  [ ] All data classes accepted
+  [ ] Allowed/forbidden transformations accepted
+  [ ] No code written
+  [ ] Data classification model is final and unambiguous

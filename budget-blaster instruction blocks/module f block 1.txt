@@ -1,0 +1,99 @@
+================================================================================
+BLOCK F-1 — REASONING TYPES: LEDGER ENTRY & RECONCILE INPUT
+Module F: Reasoning Crate (reasoning)
+================================================================================
+
+BLOCK ID:       F-1
+MODULE:         F — Reasoning Crate
+CRATE:          reasoning
+DEPENDS ON:     C-1, C-2
+BUILD ORDER:    9 of 15
+
+--------------------------------------------------------------------------------
+PURPOSE
+--------------------------------------------------------------------------------
+Defines the local ledger data structures and the reconciliation input type
+used by the reasoning crate. After this block, the reasoning crate knows what
+a ledger entry looks like and how to read the local ledger from the data the
+sync crate provides. No HTTP calls, no filesystem I/O, and no computation
+logic are in this block — those come in F-2.
+
+--------------------------------------------------------------------------------
+FILES TO CREATE / MODIFY
+--------------------------------------------------------------------------------
+
+FILE: crates/reasoning/src/lib.rs
+  Add: pub mod ledger; pub mod reconcile;
+
+FILE: crates/reasoning/src/ledger.rs
+Role: Defines the local ledger data structures.
+
+  Struct: LedgerEntry
+    Fields:
+      account_name:       String          — must match AccountBalance.account_name
+      last_known_balance: f64             — the balance recorded during the last run
+      last_transactions:  Vec<Transaction>— transactions recorded during the last run
+      last_updated:       String          — date string (user-provided format, not parsed)
+    Purpose: Represents one account's last-known state stored in the local ledger.
+    Must implement: Debug, Clone, serde::Serialize, serde::Deserialize
+
+  Struct: LocalLedger
+    Fields:
+      entries: Vec<LedgerEntry>
+    Purpose: The full local ledger, serialized as JSON by the sync crate.
+             The reasoning crate receives a LocalLedger and reads from it.
+             The reasoning crate never writes to it.
+    Must implement: Debug, Clone, serde::Serialize, serde::Deserialize
+
+  Function: find_entry<'a>(
+      ledger: &'a LocalLedger,
+      account_name: &str
+  ) -> Option<&'a LedgerEntry>
+    Searches ledger.entries for an entry whose account_name matches (case-insensitive).
+    Returns None if no matching entry exists (first-run case).
+
+FILE: crates/reasoning/src/reconcile.rs
+Role: Defines the reconciliation input type.
+
+  Struct: ReconcileInput
+    Fields:
+      current:        AccountBalance          — freshly parsed data from the vision crate
+      ledger_entry:   Option<LedgerEntry>     — None on first run for this account
+    Purpose: Packages everything the reconciliation function (F-2) needs.
+             No computation occurs in this struct.
+    Must implement: Debug, Clone
+
+--------------------------------------------------------------------------------
+INTERFACES EXPOSED
+--------------------------------------------------------------------------------
+- LedgerEntry, LocalLedger, find_entry() — consumed by sync (reads/writes ledger)
+  and reasoning F-2 (reads entries to compute delta)
+- ReconcileInput — consumed by F-2's reconcile() function
+
+--------------------------------------------------------------------------------
+DESIGN DECISIONS
+--------------------------------------------------------------------------------
+- The reasoning crate receives ledger data from sync; it never performs
+  filesystem I/O itself. Reason: matches the crate boundary rules in A-1.
+- last_updated is a raw String. Reason: same as Transaction.date — no clock
+  dependency, no locale-dependent parsing.
+- find_entry uses case-insensitive match. Reason: account names as read by
+  OCR may differ slightly in casing between runs.
+
+--------------------------------------------------------------------------------
+UNIT TESTS — WHAT TO VERIFY
+--------------------------------------------------------------------------------
+- find_entry() returns Some for a matching account name (exact match).
+- find_entry() returns Some for a matching account name (case-insensitive).
+- find_entry() returns None for an account name not in the ledger.
+- LedgerEntry serializes to JSON and deserializes back to identical struct.
+- LocalLedger with zero entries serializes/deserializes correctly.
+
+--------------------------------------------------------------------------------
+BLOCK COMPLETE WHEN
+--------------------------------------------------------------------------------
+[ ] crates/reasoning/src/ledger.rs exists with LedgerEntry, LocalLedger, find_entry.
+[ ] crates/reasoning/src/reconcile.rs exists with ReconcileInput.
+[ ] crates/reasoning/src/lib.rs exports both modules.
+[ ] cargo check -p reasoning passes with zero errors.
+[ ] cargo test -p reasoning passes all tests for F-1 functionality.

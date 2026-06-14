@@ -1,0 +1,81 @@
+================================================================================
+BLOCK A-21 — GLOBAL SECURITY, PRIVACY & DATA‑ISOLATION MODEL (NO CODE)
+Module A: Scope (budget-blaster)
+================================================================================
+
+BLOCK ID:       A-21
+MODULE:         A — Scope
+CRATE:          budget-blaster (workspace root)
+DEPENDS ON:     A‑1 through A‑20
+BUILD ORDER:    21 of TBD
+
+PURPOSE
+Define the complete conceptual security, privacy, and data‑isolation rules for
+Budget Blaster. This block does NOT define encryption schemes, key management,
+sandboxing code, or OS‑level hardening. It only establishes the architectural
+constraints that guarantee user privacy, local‑only operation, and strict
+data‑flow isolation.
+
+This ensures the system is inherently safe even without external defenses.
+
+SECURITY PRINCIPLES
+1. LOCAL‑ONLY SECURITY MODEL
+   • No network access.
+   • No remote APIs.
+   • No telemetry.
+   • No cloud‑based fallback.
+
+2. MINIMUM DATA SURFACE
+   • Only the data required for a single operation may be loaded.
+   • No long‑lived caches.
+   • No background data retention.
+   • No implicit data sharing between crates.
+
+3. STRICT DATA ISOLATION
+   • Ingestion data never leaves ingestion.
+   • Reasoning data never leaves reasoning.
+   • Sync data never leaves sync.
+   • UI receives only sanitized, non‑sensitive summaries.
+
+4. ZERO TRUST BETWEEN CRATES
+   • Each crate validates all inputs.
+   • No crate assumes another crate's correctness.
+   • No crate may bypass validation layers.
+
+ALLOWED DATA
+• User‑provided screenshots, audio, and text.
+• Derived structured financial insights.
+• Human‑readable cache entries.
+• UI‑safe summaries.
+
+FORBIDDEN DATA
+• Raw OCR text in logs.
+• Raw transcripts in logs.
+• Model responses stored on disk.
+• Any data sent to remote endpoints.
+• Any persistent sensitive data.
+
+PRIVACY INVARIANTS
+• All data must remain on the user's device.
+• All data must be user‑visible.
+• No hidden directories.
+• No hidden logs.
+• No background data collection.
+
+SECURITY FAILURE RULES
+• On validation failure → fail closed.
+• On data‑shape mismatch → fail closed.
+• On unexpected data → fail closed.
+• No auto‑correction of malformed data.
+
+NON‑GOALS
+• No encryption specification.
+• No OS‑level sandboxing.
+• No secure‑boot requirements.
+• No threat‑modeling document.
+
+BLOCK COMPLETE WHEN
+  [ ] All security principles accepted
+  [ ] All privacy rules accepted
+  [ ] No code written
+  [ ] Security & data‑isolation model is final and unambiguous

@@ -1,0 +1,84 @@
+================================================================================
+BLOCK A-36 — GLOBAL DATA‑FORMATS, SCHEMA‑STRICTNESS & SHAPE‑VALIDATION MODEL (NO CODE)
+Module A: Scope (budget-blaster)
+================================================================================
+
+BLOCK ID:       A-36
+MODULE:         A — Scope
+CRATE:          budget-blaster (workspace root)
+DEPENDS ON:     A‑1 through A‑35
+BUILD ORDER:    36 of TBD
+
+PURPOSE
+Define the conceptual rules for all data formats, schemas, and shape‑validation
+requirements within Budget Blaster. This block does NOT define concrete schema
+files, JSON structures, or field names. It only establishes the global
+constraints that ensure all data entering, moving through, or exiting the
+system adheres to deterministic, strict, and fully validated shapes.
+
+This ensures the system never processes malformed data, never infers missing
+structure, and never allows ambiguous formats.
+
+FORMAT PRINCIPLES
+1. STRICT SCHEMAS ONLY
+   • All data must conform to predefined schemas.
+   • No flexible or inferred formats.
+   • No optional structural fields unless explicitly defined.
+   • No schema evolution without a new Scope block.
+
+2. SHAPE‑FIRST VALIDATION
+   • Validation occurs before any processing.
+   • No partial acceptance of malformed data.
+   • No auto‑correction of structural errors.
+   • No fallback parsing modes.
+
+3. DETERMINISTIC FORMATS
+   • All formats must be unambiguous.
+   • No locale‑dependent structural variation.
+   • No environment‑dependent variation.
+   • No probabilistic or heuristic parsing.
+
+ALLOWED FORMATS
+• Human‑readable structured data.
+• Deterministic, schema‑validated summaries.
+• Deterministic, schema‑validated insights.
+• Minimal structural metadata required for sync.
+
+FORBIDDEN FORMATS
+• Raw OCR/transcription.
+• Free‑form text as internal data.
+• Ambiguous or partially structured formats.
+• Any data requiring heuristic interpretation.
+
+VALIDATION RULES
+• Validation must be deterministic.
+• Validation must be local‑only.
+• Validation must be user‑visible when it fails.
+• Validation must reject any deviation from schema.
+
+SHAPE‑VALIDATION INVARIANTS
+• No silent coercion.
+• No silent field insertion or removal.
+• No silent type conversion.
+• No silent normalization.
+• No acceptance of unknown fields.
+
+FORMAT INVARIANTS
+• Formats must never leak sensitive data.
+• Formats must never depend on locale.
+• Formats must never depend on device.
+• Formats must never introduce nondeterminism.
+• Formats must always be human‑readable.
+
+NON‑GOALS
+• No schema file definitions.
+• No field‑level specification.
+• No serialization format selection.
+• No versioning strategy.
+
+BLOCK COMPLETE WHEN
+  [ ] All format principles accepted
+  [ ] All validation rules accepted
+  [ ] All invariants accepted
+  [ ] No code written
+  [ ] Data‑format & shape‑validation model is final and unambiguous

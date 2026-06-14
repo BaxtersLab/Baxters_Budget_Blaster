@@ -1,0 +1,70 @@
+================================================================================
+BLOCK A-3 — WORKSPACE MANIFEST (Cargo Workspace + Crate Declarations)
+Module A: Scope (budget-blaster)
+================================================================================
+
+BLOCK ID:       A-3
+MODULE:         A — Scope
+CRATE:          budget-blaster (workspace root)
+DEPENDS ON:     A-1, A-2
+BUILD ORDER:    3 of TBD
+
+PURPOSE
+Define the deterministic Cargo workspace manifest for Budget Blaster. This block
+creates the immutable workspace structure that all future modules depend on.
+No code is written here. Only the workspace layout and crate declarations.
+
+WORKSPACE MANIFEST (TOP-LEVEL Cargo.toml)
+[workspace]
+members = [
+    "crates/core",
+    "crates/vision",
+    "crates/audio",
+    "crates/reasoning",
+    "crates/sync",
+    "crates/ui"
+]
+
+[workspace.package]
+edition = "2021"
+
+[workspace.dependencies]
+# Empty — dependencies defined per crate in later modules.
+
+CRATE DECLARATIONS (STRUCTURE ONLY)
+crates/core/
+  • Shared types, errors, configuration structs
+  • No external integrations
+
+crates/vision/
+  • Screenshot ingestion + OCR request builder
+  • No reasoning logic
+
+crates/audio/
+  • Audio transcription request builder
+  • Transcript normalization utilities
+
+crates/reasoning/
+  • Financial logic, forecasting, reconciliation
+  • Pure computation + model prompt builders
+
+crates/sync/
+  • Schedualizer integration
+  • RemoteDexter delivery
+  • Local filesystem ingestion
+
+crates/ui/
+  • Optional CLI or desktop UI
+  • No business logic
+
+NON-GOALS
+  • No model loading in any crate
+  • No HTTP server creation
+  • No global state
+  • No circular dependencies
+
+BLOCK COMPLETE WHEN
+  [ ] Workspace manifest accepted
+  [ ] Crate list accepted
+  [ ] No code written
+  [ ] Directory structure deterministic and final

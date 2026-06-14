@@ -1,0 +1,25 @@
+Scenario: blurry
+---
+Description:
+  Screenshot is motion-blurred or taken at low resolution. The model
+  cannot reliably read the balance or account name.
+
+Input:
+  checking_blurry_001.png  (simulated — not included, no real bank data)
+
+Expected behavior:
+  - First OCR attempt returns AmbiguousData (balance field unreadable)
+  - Retry with STRICT_PROMPT also returns AmbiguousData
+  - vision::run_ocr() returns Err(AmbiguousData("model returned malformed data after retry"))
+  - pipeline logs: [BB] step=ocr status=fail detail=ambiguous_data: ...
+  - pipeline exits early with BudgetError::AmbiguousData
+  - NO ledger update, NO sync, NO sync.log entry
+
+Key invariant tested:
+  A blurry/unreadable image never corrupts the ledger.
+  The system fails loudly and safely rather than silently writing garbage.
+
+Observed (simulated): pipeline returned error, ledger unchanged.
+
+Expected outcome classification: correct
+  (error is the right outcome — safe failure)

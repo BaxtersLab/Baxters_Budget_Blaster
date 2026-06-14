@@ -1,0 +1,6 @@
+[BB] step=pipeline status=start
+[BB] step=ingest status=start
+[BB] step=ocr status=start
+[BB] step=ocr status=fail detail=ambiguous_data: model returned malformed data after retry
+[BB] step=pipeline status=fail detail=ambiguous_data: model returned malformed data after retry
+Pipeline error: ambiguous_data: model returned malformed data after retry

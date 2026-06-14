@@ -1,0 +1,106 @@
+================================================================================
+BLOCK C-2 — CORE CONFIG: ENDPOINT ADDRESSES & APP CONFIGURATION
+Module C: Core Crate (core)
+================================================================================
+
+BLOCK ID:       C-2
+MODULE:         C — Core Crate
+CRATE:          core
+DEPENDS ON:     C-1
+BUILD ORDER:    5 of 15
+
+--------------------------------------------------------------------------------
+PURPOSE
+--------------------------------------------------------------------------------
+Defines the configuration structs that govern all runtime behavior: endpoint
+addresses, filesystem paths, and pipeline toggles. After this block, every
+crate that needs to know "where is the vision server?" or "where is the ledger
+file?" reads it from AppConfig. Configuration is read-only at runtime — no
+crate may mutate it after startup.
+
+--------------------------------------------------------------------------------
+FILES TO CREATE / MODIFY
+--------------------------------------------------------------------------------
+
+FILE: crates/core/src/config.rs
+Role: Defines all runtime configuration for Budget Blaster.
+
+  Struct: EndpointConfig
+    Fields:
+      vision_ocr_url:      String  — default: "http://127.0.0.1:8080/v1/chat/completions"
+      reconcile_url:       String  — default: "http://127.0.0.1:8082/reconcile"
+      schedualizer_url:    String  — default: "http://127.0.0.1:8083/sync"
+    Purpose: Holds the three local endpoint addresses. All are local HTTP only.
+    Must implement: Debug, Clone, serde::Serialize, serde::Deserialize
+
+  Struct: PathConfig
+    Fields:
+      ledger_path:         String  — path to the local ledger file (JSON)
+      cache_dir:           String  — path to the local cache directory
+      screenshot_dir:      String  — default directory for screenshot ingestion
+    Purpose: All filesystem paths used by the sync crate.
+    Must implement: Debug, Clone, serde::Serialize, serde::Deserialize
+
+  Struct: ModelConfig
+    Fields:
+      model_name:          String  — model name string sent in OCR requests
+      ocr_prompt:          String  — default prompt sent with every screenshot
+    Purpose: Holds the GGUF model name and default OCR instruction prompt.
+    Must implement: Debug, Clone, serde::Serialize, serde::Deserialize
+
+  Struct: AppConfig
+    Fields:
+      endpoints:    EndpointConfig
+      paths:        PathConfig
+      model:        ModelConfig
+    Purpose: Top-level config loaded once at startup and passed read-only to
+             all subsystems. No crate may mutate AppConfig after it is loaded.
+    Must implement: Debug, Clone, serde::Serialize, serde::Deserialize
+
+  Function: AppConfig::default() -> AppConfig
+    Returns an AppConfig populated with all default values as listed above.
+    Used when no config file is present.
+
+  Function: AppConfig::from_file(path: &std::path::Path) -> Result<AppConfig, BudgetError>
+    Reads a JSON config file from the given path.
+    Returns BudgetError::IoError if the file cannot be read.
+    Returns BudgetError::ParseError if the file cannot be deserialized.
+
+  Function: AppConfig::save_default(path: &std::path::Path) -> Result<(), BudgetError>
+    Writes the default AppConfig as a JSON file to the given path.
+    Used on first run to create a config template for the user.
+
+--------------------------------------------------------------------------------
+FILES TO MODIFY
+--------------------------------------------------------------------------------
+
+FILE: crates/core/src/lib.rs
+  Add: pub mod config;
+
+--------------------------------------------------------------------------------
+DESIGN DECISIONS
+--------------------------------------------------------------------------------
+- Config is loaded from a JSON file, not environment variables.
+  Reason: the project summary explicitly excludes environment variable support.
+- AppConfig::default() provides working defaults so the app runs without any
+  config file on first launch.
+- Config is read-only after startup. The sync crate loads it; all others
+  receive an immutable reference.
+
+--------------------------------------------------------------------------------
+UNIT TESTS — WHAT TO VERIFY
+--------------------------------------------------------------------------------
+- AppConfig::default() returns the correct default endpoint URLs.
+- AppConfig serializes to JSON and deserializes back to an identical struct.
+- AppConfig::from_file() returns BudgetError::IoError for a missing file.
+- AppConfig::from_file() returns BudgetError::ParseError for malformed JSON.
+- AppConfig::save_default() writes a file that AppConfig::from_file() can read.
+
+--------------------------------------------------------------------------------
+BLOCK COMPLETE WHEN
+--------------------------------------------------------------------------------
+[ ] crates/core/src/config.rs exists with all 4 structs and 3 functions.
+[ ] crates/core/src/lib.rs includes pub mod config.
+[ ] cargo check -p core passes with zero errors.
+[ ] cargo test -p core passes including all new config tests.
+[ ] serde_json is listed as a dependency in crates/core/Cargo.toml.

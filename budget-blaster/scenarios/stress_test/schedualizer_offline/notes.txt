@@ -1,0 +1,21 @@
+Stress: Schedualizer offline during multi-account run
+---
+Setup:
+  3 accounts configured
+  Schedualizer is not running (connection refused on 127.0.0.1:8083)
+
+Expected behavior:
+  OCR and reconcile complete for all 3 accounts
+  Sync attempt fails for each account with http_error
+  sync.log shows "status=error" for all 3 lines
+  Ledger is updated for all 3 accounts (sync failure is non-fatal)
+  orchestrator exits with code 0 (errors are sync errors, not pipeline errors)
+  Wait — actually, orchestrator exits 1 if any result.is_err().
+  But sync failure does NOT make result.is_err() — sync failure is logged but
+  the pipeline returns Ok(ReconcileResult). So exit code 0 is correct.
+
+Confirmed invariant:
+  Schedualizer unavailability does not corrupt the ledger.
+  Data is processed and stored locally even when sync is impossible.
+
+Classification: correct

@@ -1,0 +1,83 @@
+================================================================================
+BLOCK A-23 — GLOBAL TESTING, VERIFICATION & VALIDATION MODEL (NO CODE)
+Module A: Scope (budget-blaster)
+================================================================================
+
+BLOCK ID:       A-23
+MODULE:         A — Scope
+CRATE:          budget-blaster (workspace root)
+DEPENDS ON:     A‑1 through A‑22
+BUILD ORDER:    23 of TBD
+
+PURPOSE
+Define the conceptual testing, verification, and validation rules for Budget
+Blaster. This block does NOT define test frameworks, test files, CI systems, or
+automation. It only establishes what must be tested, how correctness is defined,
+and the global constraints that ensure deterministic, reproducible validation.
+
+This ensures the system remains stable, predictable, and provably correct.
+
+TESTING PRINCIPLES
+1. DETERMINISTIC TESTING
+   • All tests must produce identical results across runs.
+   • No probabilistic behavior.
+   • No nondeterministic timeouts.
+   • No concurrency‑dependent behavior.
+
+2. ISOLATED TESTING
+   • Each crate must be testable in isolation.
+   • No cross‑crate state leakage.
+   • No reliance on external resources.
+   • No network access during tests.
+
+3. PIPELINE‑ALIGNED TESTING
+   • Each pipeline stage must have explicit validation criteria.
+   • Ingestion → deterministic OCR/transcription shape validation.
+   • Reasoning → deterministic output‑shape validation.
+   • Sync → deterministic filesystem behavior validation.
+   • UI → deterministic rendering and state‑transition validation.
+
+VERIFICATION REQUIREMENTS
+• All data formats must be schema‑validated.
+• All prompt templates must be pre‑validated.
+• All cache entries must be shape‑validated.
+• All error states must be validated for correctness and clarity.
+
+VALIDATION REQUIREMENTS
+• All outputs must match canonical shapes.
+• All failures must match canonical failure modes.
+• All invariants from A‑1 through A‑22 must be testable.
+• All integrations must include validation rules.
+
+ALLOWED TESTING METHODS
+• Static analysis.
+• Schema validation.
+• Deterministic snapshot testing.
+• Deterministic pipeline replay.
+• Local‑only filesystem simulation.
+
+FORBIDDEN TESTING METHODS
+• Fuzzing that introduces nondeterminism.
+• Randomized test inputs.
+• Network‑based tests.
+• Cloud‑based test harnesses.
+• Performance tests that rely on variable timing.
+
+TESTING INVARIANTS
+• Tests must never mutate user data.
+• Tests must never require network access.
+• Tests must never require concurrency.
+• Tests must never require external services.
+• Tests must never require nondeterministic timing.
+
+NON‑GOALS
+• No CI/CD specification.
+• No test framework selection.
+• No benchmark suite.
+• No coverage targets.
+
+BLOCK COMPLETE WHEN
+  [ ] All testing principles accepted
+  [ ] All verification & validation rules accepted
+  [ ] No code written
+  [ ] Testing model is final and unambiguous

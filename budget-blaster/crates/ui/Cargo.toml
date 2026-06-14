@@ -1,0 +1,15 @@
+[package]
+name    = "ui"
+version.workspace = true
+edition.workspace = true
+
+[[bin]]
+name = "budget-blaster"
+path = "src/main.rs"
+
+[dependencies]
+core      = { path = "../core" }
+vision    = { path = "../vision" }
+audio     = { path = "../audio" }
+reasoning = { path = "../reasoning" }
+sync      = { path = "../sync" }

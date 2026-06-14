@@ -1,0 +1,10 @@
+{
+  "_note": "Shadow entry 'Checki' created in ledger — does not reconcile against 'Checking'.",
+  "account_name": "Checki",
+  "balance": 1842.37,
+  "transactions": [
+    { "description": "KROGER #1042", "amount": -67.14, "date": "2026-06-07" }
+  ],
+  "delta": 1842.37,
+  "alert_type": "balance_change"
+}

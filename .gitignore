@@ -1,0 +1,24 @@
+# Rust build output (also covered by budget-blaster/.gitignore — belt and suspenders)
+target/
+
+# Local runtime data the app generates
+budget-blaster/data/
+
+# OS cruft
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Secrets
+*.pem
+*.key
+.env
+.env.*
+!.env.example

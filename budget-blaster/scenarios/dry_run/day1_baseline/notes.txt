@@ -1,0 +1,8 @@
+Day 1 — Baseline
+Ledger: empty (first run)
+Screenshot: checking_day1.png
+Balance: 2100.00
+Transactions: 0
+
+Expected: first run, no prior entry → alert_type = no_change (no transactions)
+Sync: skipped
